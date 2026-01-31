@@ -1,0 +1,601 @@
+{% extends "base.html" %}
+
+{% block title %}Perpustakaan Digital - IDX Trading System{% endblock %}
+
+{% block content %}
+<style>
+    .library-header {
+        margin-bottom: 1.5rem;
+    }
+
+    .library-header h1 {
+        font-size: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .tabs-container {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border-color);
+        overflow-x: auto;
+    }
+
+    .tab-btn {
+        padding: 0.75rem 1.25rem;
+        background: none;
+        border: none;
+        border-bottom: 2px solid transparent;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+        color: var(--accent-blue);
+        border-bottom-color: var(--accent-blue);
+    }
+
+    .category-filter {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .category-btn {
+        padding: 0.4rem 0.75rem;
+        background: var(--bg-input);
+        border: none;
+        border-radius: var(--radius-md);
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .category-btn.active {
+        background: var(--accent-blue);
+        color: white;
+    }
+
+    .books-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .book-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .book-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--accent-blue);
+        box-shadow: 0 10px 30px rgba(59, 130, 246, 0.2);
+    }
+
+    .book-cover {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+        background: linear-gradient(135deg, var(--bg-input), var(--bg-card-hover));
+    }
+
+    .book-info {
+        padding: 1rem;
+    }
+
+    .book-title {
+        font-weight: 700;
+        font-size: 0.95rem;
+        margin-bottom: 0.25rem;
+        line-height: 1.3;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .book-author {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-bottom: 0.5rem;
+    }
+
+    .book-meta {
+        display: flex;
+        gap: 0.75rem;
+        font-size: 0.7rem;
+        color: var(--text-muted);
+    }
+
+    .book-badge {
+        display: inline-block;
+        padding: 0.15rem 0.4rem;
+        border-radius: 3px;
+        font-size: 0.65rem;
+        font-weight: 600;
+    }
+
+    .book-badge.free {
+        background: rgba(16, 185, 129, 0.2);
+        color: #10b981;
+    }
+
+    .book-badge.premium {
+        background: rgba(245, 158, 11, 0.2);
+        color: #f59e0b;
+    }
+
+    .book-badge.id {
+        background: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+    }
+
+    .book-badge.en {
+        background: rgba(59, 130, 246, 0.2);
+        color: #3b82f6;
+    }
+
+    /* Resources Grid */
+    .resources-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1rem;
+    }
+
+    .resource-card {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.25rem;
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .resource-card:hover {
+        border-color: var(--accent-blue);
+        background: var(--bg-card-hover);
+    }
+
+    .resource-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: var(--radius-md);
+        background: var(--bg-input);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        color: var(--accent-blue);
+    }
+
+    .resource-info h3 {
+        font-size: 1rem;
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+    }
+
+    .resource-info p {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+
+    /* Google Books Search */
+    .search-section {
+        margin-bottom: 2rem;
+    }
+
+    .search-box {
+        display: flex;
+        gap: 0.5rem;
+        max-width: 500px;
+    }
+
+    .search-box input {
+        flex: 1;
+        padding: 0.75rem 1rem;
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        color: var(--text-primary);
+        font-size: 1rem;
+    }
+
+    .search-box button {
+        padding: 0.75rem 1.25rem;
+        background: var(--accent-blue);
+        border: none;
+        border-radius: var(--radius-md);
+        color: white;
+        cursor: pointer;
+    }
+
+    /* Book Detail Modal */
+    .book-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+    }
+
+    .book-modal.active {
+        display: flex;
+    }
+
+    .book-modal-content {
+        background: var(--bg-card);
+        border-radius: var(--radius-lg);
+        max-width: 600px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    .book-modal-header {
+        display: flex;
+        gap: 1.5rem;
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .book-modal-cover {
+        width: 120px;
+        height: 180px;
+        object-fit: cover;
+        border-radius: var(--radius-sm);
+        flex-shrink: 0;
+    }
+
+    .book-modal-info h2 {
+        font-size: 1.25rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .book-modal-info p {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        line-height: 1.6;
+    }
+
+    .book-modal-body {
+        padding: 1.5rem;
+    }
+
+    .book-modal-actions {
+        display: flex;
+        gap: 1rem;
+        padding: 1.5rem;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .modal-btn {
+        flex: 1;
+        padding: 0.75rem;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .modal-btn.primary {
+        background: var(--accent-blue);
+        color: white;
+        border: none;
+    }
+
+    .modal-btn.secondary {
+        background: var(--bg-input);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+    }
+
+    .modal-close {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: none;
+        border: none;
+        color: var(--text-muted);
+        font-size: 1.5rem;
+        cursor: pointer;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: var(--text-muted);
+    }
+</style>
+
+<div class="library-header">
+    <h1>
+        <i class="fas fa-book-reader" style="color: var(--accent-blue);"></i>
+        Perpustakaan Digital
+    </h1>
+    <p style="color: var(--text-secondary);">Koleksi buku dan materi edukasi trading terbaik</p>
+</div>
+
+<!-- Tabs -->
+<div class="tabs-container">
+    <button class="tab-btn active" onclick="switchTab('books')">
+        <i class="fas fa-book"></i> Buku Rekomendasi
+    </button>
+    <button class="tab-btn" onclick="switchTab('search')">
+        <i class="fas fa-search"></i> Cari Buku
+    </button>
+    <button class="tab-btn" onclick="switchTab('resources')">
+        <i class="fas fa-link"></i> Sumber Belajar
+    </button>
+</div>
+
+<!-- Books Tab -->
+<div id="tab-books" class="tab-content">
+    <div class="category-filter" id="category-filter"></div>
+    <div class="books-grid" id="books-grid">
+        <div class="empty-state">
+            <i class="fas fa-spinner fa-spin"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Search Tab -->
+<div id="tab-search" class="tab-content" style="display: none;">
+    <div class="search-section">
+        <h3 style="margin-bottom: 1rem;"><i class="fas fa-search"></i> Cari Buku di Google Books</h3>
+        <div class="search-box">
+            <input type="text" id="search-input" placeholder="Cari buku trading, investasi, saham..."
+                onkeypress="if(event.key==='Enter') searchBooks()">
+            <button onclick="searchBooks()"><i class="fas fa-search"></i> Cari</button>
+        </div>
+    </div>
+    <div class="books-grid" id="search-results">
+        <div class="empty-state">
+            <i class="fas fa-search" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+            <p>Masukkan kata kunci untuk mencari buku</p>
+        </div>
+    </div>
+</div>
+
+<!-- Resources Tab -->
+<div id="tab-resources" class="tab-content" style="display: none;">
+    <h3 style="margin-bottom: 1rem;"><i class="fas fa-graduation-cap"></i> Sumber Belajar Gratis</h3>
+    <div class="resources-grid" id="resources-grid"></div>
+</div>
+
+<!-- Book Detail Modal -->
+<div class="book-modal" id="book-modal" onclick="closeBookModal(event)">
+    <div class="book-modal-content" onclick="event.stopPropagation()">
+        <div class="book-modal-header">
+            <img id="modal-cover" class="book-modal-cover" src="" alt="">
+            <div class="book-modal-info">
+                <h2 id="modal-title"></h2>
+                <p id="modal-author" style="color: var(--text-muted); margin-bottom: 0.5rem;"></p>
+                <div id="modal-badges" style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;"></div>
+                <p id="modal-description"></p>
+            </div>
+        </div>
+        <div class="book-modal-actions">
+            <a id="modal-read-btn" class="modal-btn primary" href="#" target="_blank">
+                <i class="fas fa-book-open"></i> Baca / Beli
+            </a>
+            <button class="modal-btn secondary" onclick="closeBookModal()">Tutup</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let allBooks = [];
+    let categories = [];
+    let externalResources = [];
+
+    async function loadLibrary() {
+        try {
+            const res = await fetch('/static/data/books.json');
+            const data = await res.json();
+
+            allBooks = data.books;
+            categories = data.categories;
+            externalResources = data.external_resources;
+
+            renderCategoryFilter();
+            renderBooks(allBooks);
+            renderResources();
+
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    function renderCategoryFilter() {
+        const filterHtml = `
+            <button class="category-btn active" onclick="filterBooks('all')">Semua</button>
+            ${categories.map(cat => `
+                <button class="category-btn" onclick="filterBooks('${cat.id}')">
+                    <i class="fas ${cat.icon}"></i> ${cat.name}
+                </button>
+            `).join('')}
+        `;
+        document.getElementById('category-filter').innerHTML = filterHtml;
+    }
+
+    function renderBooks(books) {
+        const container = document.getElementById('books-grid');
+
+        if (books.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-book-open"></i>
+                    <p>Tidak ada buku untuk kategori ini</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = books.map(book => `
+            <div class="book-card" onclick="showBookDetail('${book.id}')">
+                <img class="book-cover" src="${book.cover}" alt="${book.title}" 
+                     onerror="this.src='https://via.placeholder.com/200x280?text=No+Cover'">
+                <div class="book-info">
+                    <div class="book-title">${book.title}</div>
+                    <div class="book-author">${book.author}</div>
+                    <div class="book-meta">
+                        <span class="book-badge ${book.free ? 'free' : 'premium'}">${book.free ? 'GRATIS' : 'BELI'}</span>
+                        <span class="book-badge ${book.language}">${book.language.toUpperCase()}</span>
+                        <span>${book.pages} hal</span>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function renderResources() {
+        const container = document.getElementById('resources-grid');
+        container.innerHTML = externalResources.map(res => `
+            <a href="${res.url}" target="_blank" class="resource-card">
+                <div class="resource-icon">
+                    <i class="fas ${res.icon}"></i>
+                </div>
+                <div class="resource-info">
+                    <h3>${res.name}</h3>
+                    <p>${res.description}</p>
+                </div>
+            </a>
+        `).join('');
+    }
+
+    function filterBooks(category) {
+        document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        if (category === 'all') {
+            renderBooks(allBooks);
+        } else {
+            const filtered = allBooks.filter(b => b.category === category);
+            renderBooks(filtered);
+        }
+    }
+
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(tab => tab.style.display = 'none');
+
+        event.target.classList.add('active');
+        document.getElementById('tab-' + tabName).style.display = 'block';
+    }
+
+    function showBookDetail(bookId) {
+        const book = allBooks.find(b => b.id === bookId);
+        if (!book) return;
+
+        document.getElementById('modal-cover').src = book.cover;
+        document.getElementById('modal-title').textContent = book.title;
+        document.getElementById('modal-author').textContent = 'Oleh: ' + book.author;
+        document.getElementById('modal-description').textContent = book.description;
+
+        const badgesHtml = `
+            <span class="book-badge ${book.free ? 'free' : 'premium'}">${book.free ? 'GRATIS' : 'BERBAYAR'}</span>
+            <span class="book-badge ${book.language}">${book.language === 'id' ? 'Bahasa Indonesia' : 'English'}</span>
+        `;
+        document.getElementById('modal-badges').innerHTML = badgesHtml;
+
+        const readBtn = document.getElementById('modal-read-btn');
+        if (book.type === 'external') {
+            readBtn.href = book.url;
+            readBtn.innerHTML = '<i class="fas fa-external-link-alt"></i> Buka';
+        } else if (book.type === 'google') {
+            readBtn.href = `https://books.google.com/books?id=${book.google_books_id}`;
+            readBtn.innerHTML = '<i class="fas fa-book"></i> Lihat di Google Books';
+        }
+
+        document.getElementById('book-modal').classList.add('active');
+    }
+
+    function closeBookModal(event) {
+        if (event && event.target !== event.currentTarget) return;
+        document.getElementById('book-modal').classList.remove('active');
+    }
+
+    async function searchBooks() {
+        const query = document.getElementById('search-input').value;
+        if (!query) return;
+
+        const container = document.getElementById('search-results');
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-spinner fa-spin" style="font-size: 2rem;"></i>
+                <p>Mencari buku...</p>
+            </div>
+        `;
+
+        try {
+            const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query + ' trading OR investing OR stock')}&maxResults=12&langRestrict=en`);
+            const data = await res.json();
+
+            if (!data.items || data.items.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-search"></i>
+                        <p>Tidak ditemukan buku untuk "${query}"</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = data.items.map(item => {
+                const info = item.volumeInfo;
+                const cover = info.imageLinks?.thumbnail || 'https://via.placeholder.com/200x280?text=No+Cover';
+                return `
+                    <div class="book-card" onclick="window.open('${info.previewLink || info.infoLink}', '_blank')">
+                        <img class="book-cover" src="${cover.replace('http:', 'https:')}" alt="${info.title}">
+                        <div class="book-info">
+                            <div class="book-title">${info.title}</div>
+                            <div class="book-author">${(info.authors || ['Unknown']).join(', ')}</div>
+                            <div class="book-meta">
+                                <span>${info.pageCount || 'N/A'} hal</span>
+                                <span>${info.publishedDate?.split('-')[0] || ''}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+        } catch (error) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-exclamation-triangle" style="color: var(--danger);"></i>
+                    <p>Gagal mencari buku. Coba lagi.</p>
+                </div>
+            `;
+        }
+    }
+
+    // Close modal on ESC
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeBookModal();
+    });
+
+    document.addEventListener('DOMContentLoaded', loadLibrary);
+</script>
+{% endblock %}

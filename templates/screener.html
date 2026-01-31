@@ -1,0 +1,338 @@
+{% extends "base.html" %}
+
+{% block title %}Stock Screener - IDX Trading System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-filter" style="color: var(--accent-cyan);"></i>
+            Stock Screener
+        </h1>
+        <p class="page-subtitle">Filter saham berdasarkan kriteria teknikal</p>
+    </div>
+</div>
+
+<!-- Screener Tabs -->
+<div class="tabs mb-4">
+    <button class="tab active" onclick="loadScreener('breakout')">
+        <i class="fas fa-rocket"></i> Breakout
+    </button>
+    <button class="tab" onclick="loadScreener('oversold')">
+        <i class="fas fa-chart-line"></i> Oversold Bounce
+    </button>
+    <button class="tab" onclick="loadScreener('volume')">
+        <i class="fas fa-volume-high"></i> High Volume
+    </button>
+    <button class="tab" onclick="loadScreener('gainers')">
+        <i class="fas fa-arrow-trend-up"></i> Top Gainers
+    </button>
+    <button class="tab" onclick="loadScreener('losers')">
+        <i class="fas fa-arrow-trend-down"></i> Top Losers
+    </button>
+</div>
+
+<!-- Screener Description -->
+<div id="screener-info" class="card mb-4">
+    <!-- Will be populated by JavaScript -->
+</div>
+
+<!-- Results -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title" id="results-title">
+            <i class="fas fa-list"></i>
+            Hasil Screening
+        </h3>
+        <span id="results-count" style="color: var(--text-muted);"></span>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead id="table-header">
+                <!-- Will be populated by JavaScript -->
+            </thead>
+            <tbody id="table-body">
+                <tr>
+                    <td colspan="8" class="text-center">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    let currentScreener = 'breakout';
+
+    const screenerInfo = {
+        breakout: {
+            title: '🚀 Breakout Stocks',
+            description: 'Saham yang menembus resistance 20 hari dengan konfirmasi volume tinggi (>1.5x rata-rata). Cocok untuk momentum trading.',
+            icon: 'fa-rocket',
+            color: 'var(--accent-cyan)'
+        },
+        oversold: {
+            title: '📈 Oversold Bounce',
+            description: 'Saham yang oversold (RSI < 35) dan menunjukkan tanda-tanda reversal dengan green candle. Potensi bounce jangka pendek.',
+            icon: 'fa-chart-line',
+            color: 'var(--success)'
+        },
+        volume: {
+            title: '📦 Unusual Volume',
+            description: 'Saham dengan volume di atas 1.5x rata-rata 20 hari. Volume tinggi bisa mengindikasikan accumulation atau distribution.',
+            icon: 'fa-volume-high',
+            color: 'var(--accent-purple)'
+        },
+        gainers: {
+            title: '🟢 Top Gainers',
+            description: 'Saham dengan kenaikan harga tertinggi hari ini. Hati-hati dengan saham yang sudah naik terlalu tinggi.',
+            icon: 'fa-arrow-trend-up',
+            color: 'var(--success)'
+        },
+        losers: {
+            title: '🔴 Top Losers',
+            description: 'Saham dengan penurunan harga terbesar hari ini. Bisa jadi peluang jika penurunan berlebihan.',
+            icon: 'fa-arrow-trend-down',
+            color: 'var(--danger)'
+        }
+    };
+
+    function updateTabs(activeType) {
+        document.querySelectorAll('.tab').forEach((tab, index) => {
+            const types = ['breakout', 'oversold', 'volume', 'gainers', 'losers'];
+            tab.classList.toggle('active', types[index] === activeType);
+        });
+    }
+
+    function renderInfo(type) {
+        const info = screenerInfo[type];
+        document.getElementById('screener-info').innerHTML = `
+        <div class="flex gap-3 items-center">
+            <div style="width: 48px; height: 48px; background: linear-gradient(135deg, ${info.color}, var(--primary-500)); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center;">
+                <i class="fas ${info.icon}" style="color: white; font-size: 1.25rem;"></i>
+            </div>
+            <div>
+                <strong style="font-size: 1.125rem;">${info.title}</strong>
+                <p style="color: var(--text-secondary); margin-top: 0.25rem;">${info.description}</p>
+            </div>
+        </div>
+    `;
+    }
+
+    async function loadScreener(type) {
+        currentScreener = type;
+        updateTabs(type);
+        renderInfo(type);
+
+        const tableBody = document.getElementById('table-body');
+        const tableHeader = document.getElementById('table-header');
+
+        tableBody.innerHTML = '<tr><td colspan="8" class="text-center"><div class="loading"><div class="spinner"></div></div></td></tr>';
+
+        let data;
+
+        if (type === 'gainers' || type === 'losers') {
+            data = await fetchAPI('/api/market/gainers-losers');
+            if (data) {
+                const stocks = type === 'gainers' ? data.gainers : data.losers;
+                renderGainersLosers(stocks, type);
+            }
+        } else {
+            const endpoints = {
+                breakout: '/api/screener/breakout',
+                oversold: '/api/screener/oversold',
+                volume: '/api/screener/volume'
+            };
+
+            data = await fetchAPI(endpoints[type]);
+            if (data) {
+                renderScreenerResults(data.stocks || [], type);
+            }
+        }
+
+        document.getElementById('results-count').textContent =
+            data ? `${(data.stocks || data.gainers || data.losers || []).length} hasil` : '';
+    }
+
+    function renderGainersLosers(stocks, type) {
+        const tableHeader = document.getElementById('table-header');
+        const tableBody = document.getElementById('table-body');
+
+        tableHeader.innerHTML = `
+        <tr>
+            <th>#</th>
+            <th>Saham</th>
+            <th>Harga</th>
+            <th>Perubahan</th>
+            <th>Volume</th>
+            <th>Action</th>
+        </tr>
+    `;
+
+        if (!stocks || stocks.length === 0) {
+            tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">Tidak ada data</td></tr>';
+            return;
+        }
+
+        tableBody.innerHTML = stocks.map((stock, index) => `
+        <tr>
+            <td>${index + 1}</td>
+            <td><strong>${stock.symbol}</strong></td>
+            <td class="font-mono">Rp ${stock.close?.toLocaleString() || '-'}</td>
+            <td>
+                <span class="change-badge ${stock.change_pct >= 0 ? 'up' : 'down'}">
+                    <i class="fas fa-arrow-${stock.change_pct >= 0 ? 'up' : 'down'}"></i>
+                    ${formatPercent(stock.change_pct)}
+                </span>
+            </td>
+            <td class="font-mono">${(stock.volume / 1000000).toFixed(2)}M</td>
+            <td>
+                <a href="/stock/${stock.symbol}" class="btn btn-secondary" style="padding: 0.5rem 1rem;">
+                    <i class="fas fa-chart-line"></i>
+                </a>
+            </td>
+        </tr>
+    `).join('');
+    }
+
+    function renderScreenerResults(stocks, type) {
+        const tableHeader = document.getElementById('table-header');
+        const tableBody = document.getElementById('table-body');
+
+        if (type === 'breakout') {
+            tableHeader.innerHTML = `
+            <tr>
+                <th>#</th>
+                <th>Saham</th>
+                <th>Harga</th>
+                <th>Breakout Level</th>
+                <th>Volume Ratio</th>
+                <th>Strength</th>
+                <th>Action</th>
+            </tr>
+        `;
+        } else if (type === 'oversold') {
+            tableHeader.innerHTML = `
+            <tr>
+                <th>#</th>
+                <th>Saham</th>
+                <th>Harga</th>
+                <th>RSI</th>
+                <th>Signal</th>
+                <th>Strength</th>
+                <th>Action</th>
+            </tr>
+        `;
+        } else if (type === 'volume') {
+            tableHeader.innerHTML = `
+            <tr>
+                <th>#</th>
+                <th>Saham</th>
+                <th>Harga</th>
+                <th>Volume Ratio</th>
+                <th>Perubahan</th>
+                <th>Arah</th>
+                <th>Action</th>
+            </tr>
+        `;
+        }
+
+        if (!stocks || stocks.length === 0) {
+            tableBody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">Tidak ada saham yang memenuhi kriteria</td></tr>';
+            return;
+        }
+
+        tableBody.innerHTML = stocks.map((stock, index) => {
+            if (type === 'breakout') {
+                return `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td><strong>${stock.symbol}</strong></td>
+                    <td class="font-mono">Rp ${stock.entry_price?.toLocaleString() || '-'}</td>
+                    <td class="font-mono">Rp ${stock.breakout_level?.toLocaleString() || '-'}</td>
+                    <td><span class="indicator-badge bullish">${stock.volume_ratio?.toFixed(1)}x</span></td>
+                    <td>
+                        <div class="flex items-center gap-2">
+                            <div class="strength-bar" style="width: 50px;">
+                                <div class="strength-fill high" style="width: ${stock.strength}%;"></div>
+                            </div>
+                            ${stock.strength}%
+                        </div>
+                    </td>
+                    <td>
+                        <a href="/stock/${stock.symbol}" class="btn btn-primary" style="padding: 0.5rem 1rem;">
+                            Detail
+                        </a>
+                    </td>
+                </tr>
+            `;
+            } else if (type === 'oversold') {
+                return `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td><strong>${stock.symbol}</strong></td>
+                    <td class="font-mono">Rp ${stock.current_price?.toLocaleString() || '-'}</td>
+                    <td>${stock.rsi?.toFixed(1) || '-'}</td>
+                    <td>
+                        ${stock.rsi_reversal ? '<span class="indicator-badge bullish">RSI Reversal</span>' : ''}
+                        ${stock.near_lower_bb ? '<span class="indicator-badge bullish">Near BB Lower</span>' : ''}
+                    </td>
+                    <td>
+                        <div class="flex items-center gap-2">
+                            <div class="strength-bar" style="width: 50px;">
+                                <div class="strength-fill ${stock.strength >= 70 ? 'high' : 'medium'}" 
+                                     style="width: ${stock.strength}%;"></div>
+                            </div>
+                            ${stock.strength}%
+                        </div>
+                    </td>
+                    <td>
+                        <a href="/stock/${stock.symbol}" class="btn btn-primary" style="padding: 0.5rem 1rem;">
+                            Detail
+                        </a>
+                    </td>
+                </tr>
+            `;
+            } else if (type === 'volume') {
+                return `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td><strong>${stock.symbol}</strong></td>
+                    <td class="font-mono">Rp ${stock.close?.toLocaleString() || '-'}</td>
+                    <td><span class="indicator-badge bullish">${stock.volume_ratio}x</span></td>
+                    <td>
+                        <span class="change-badge ${stock.change_pct >= 0 ? 'up' : 'down'}">
+                            ${formatPercent(stock.change_pct)}
+                        </span>
+                    </td>
+                    <td>
+                        <span style="color: ${stock.direction === 'UP' ? 'var(--success)' : 'var(--danger)'};">
+                            <i class="fas fa-arrow-${stock.direction === 'UP' ? 'up' : 'down'}"></i>
+                            ${stock.direction}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="/stock/${stock.symbol}" class="btn btn-primary" style="padding: 0.5rem 1rem;">
+                            Detail
+                        </a>
+                    </td>
+                </tr>
+            `;
+            }
+        }).join('');
+    }
+
+    // Check URL params
+    document.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const type = urlParams.get('type') || 'breakout';
+        loadScreener(type);
+    });
+</script>
+{% endblock %}

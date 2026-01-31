@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+
+{% block title %}Tips Trading - IDX Trading System{% endblock %}
+
+{% block content %}
+<style>
+    .tips-header {
+        margin-bottom: 2rem;
+    }
+
+    .tips-header h1 {
+        font-size: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .tips-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .tips-section {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .section-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+    }
+
+    .section-icon.do {
+        background: rgba(16, 185, 129, 0.2);
+        color: #10b981;
+    }
+
+    .section-icon.dont {
+        background: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+    }
+
+    .section-icon.warning {
+        background: rgba(245, 158, 11, 0.2);
+        color: #f59e0b;
+    }
+
+    .section-icon.mindset {
+        background: rgba(139, 92, 246, 0.2);
+        color: #8b5cf6;
+    }
+
+    .section-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+
+    .tip-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .tip-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .tip-item:last-child {
+        border-bottom: none;
+    }
+
+    .tip-icon {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        flex-shrink: 0;
+        margin-top: 0.1rem;
+    }
+
+    .tip-icon.check {
+        background: rgba(16, 185, 129, 0.2);
+        color: #10b981;
+    }
+
+    .tip-icon.cross {
+        background: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+    }
+
+    .tip-icon.warn {
+        background: rgba(245, 158, 11, 0.2);
+        color: #f59e0b;
+    }
+
+    .tip-icon.star {
+        background: rgba(139, 92, 246, 0.2);
+        color: #8b5cf6;
+    }
+
+    .tip-text {
+        color: var(--text-secondary);
+        line-height: 1.5;
+        font-size: 0.95rem;
+    }
+
+    .tip-text strong {
+        color: var(--text-primary);
+    }
+
+    .featured-tip {
+        background: linear-gradient(135deg, var(--bg-card), var(--bg-card-hover));
+        border: 1px solid var(--accent-blue);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .featured-tip h3 {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        color: var(--accent-blue);
+    }
+
+    .featured-content {
+        color: var(--text-secondary);
+        line-height: 1.7;
+    }
+
+    .featured-content p {
+        margin-bottom: 1rem;
+    }
+
+    .quote-box {
+        background: var(--bg-input);
+        border-left: 4px solid var(--accent-blue);
+        padding: 1rem 1.25rem;
+        font-style: italic;
+        margin: 1rem 0;
+        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+</style>
+
+<div class="tips-header">
+    <h1>
+        <i class="fas fa-lightbulb" style="color: #f59e0b;"></i>
+        Tips Trading
+    </h1>
+    <p style="color: var(--text-secondary);">Tips dan panduan untuk menjadi trader yang lebih baik</p>
+</div>
+
+<!-- Featured Tip -->
+<div class="featured-tip">
+    <h3><i class="fas fa-star"></i> Golden Rules Trading</h3>
+    <div class="featured-content">
+        <p>Sebagai trader pemula, ada beberapa aturan emas yang wajib Anda ingat untuk bertahan di pasar saham:</p>
+        <div class="quote-box">
+            "Protect your capital first. Profits will come later."
+        </div>
+        <p><strong>Aturan 90-90-90:</strong> 90% trader pemula kehilangan 90% modal mereka dalam 90 hari pertama. Jangan
+            menjadi bagian dari statistik ini dengan menerapkan manajemen risiko yang ketat!</p>
+    </div>
+</div>
+
+<div class="tips-grid">
+    <!-- Do's -->
+    <div class="tips-section">
+        <div class="section-header">
+            <div class="section-icon do">
+                <i class="fas fa-check"></i>
+            </div>
+            <div class="section-title">Yang Harus Dilakukan</div>
+        </div>
+        <ul class="tip-list">
+            <li class="tip-item">
+                <span class="tip-icon check"><i class="fas fa-check"></i></span>
+                <span class="tip-text"><strong>Gunakan Stop Loss</strong> - Selalu tentukan batas kerugian maksimal
+                    sebelum entry. Jangan pernah trading tanpa stop loss.</span>
+            </li>
+            <li class="tip-item">
+                <span class="tip-icon check"><i class="fas fa-check"></i></span>
+                <span class="tip-text"><strong>Risiko Maksimal 2%</strong> - Jangan pernah risiko lebih dari 1-2% modal
+                    per trade. Ini memastikan Anda bisa bertahan meski mengalami losing streak.</span>
+            </li>
+            <li class="tip-item">
+                <span class="tip-icon check"><i class="fas fa-check"></i></span>
+                <span class="tip-text"><strong>Buat Trading Plan</strong> - Tentukan entry, target, dan stop loss
+                    SEBELUM trading. Eksekusi plan, bukan emosi.</span>
+            </li>
+            <li class="tip-item">
+                <span class="tip-icon check"><i class="fas fa-check"></i></span>
+                <span class="tip-text"><strong>Catat Setiap Trade</strong> - Buat jurnal trading untuk evaluasi.
+                    Analisis trade yang profit DAN yang rugi.</span>
+            </li>
+            <li class="tip-item">
+                <span class="tip-icon check"><i class="fas fa-check"></i></span>
+                <span class="tip-text"><strong>Pelajari dari Kesalahan</strong> - Setiap loss adalah pelajaran berharga.
+                    Jangan ulangi kesalahan yang sama.</span>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Don'ts -->
+    <div class="tips-section">
+        <div class="section-header">
+            <div class="section-icon dont">
+                <i class="fas fa-times"></i>
+            </div>
+            <div class="section-title">Yang Harus Dihindari</div>
+        </div>
+        <ul class="tip-list">
+            <li class="tip-item">
+                <span class="tip-icon cross"><i class="fas fa-times"></i></span>
+                <span class="tip-text"><strong>Jangan FOMO</strong> - Fear of Missing Out sering membuat entry di harga
+                    puncak. Tunggu pullback atau konfirmasi.</span>
+            </li>
+            <li class="tip-item">
+                <span class="tip-icon cross"><i class="fas fa-times"></i></span>
+                <span class="tip-text"><strong>Jangan Revenge Trading</strong> - Setelah rugi, jangan langsung entry
+                    lagi untuk 'balas dendam'. Tenangkan diri dulu.</span>
+            </li>
+            <li class="tip-item">
+                <span class="tip-icon cross"><i class="fas fa-times"></i></span>
+                <span class="tip-text"><strong>Jangan All-In</strong> - Diversifikasi portfolio. Maksimal 20-25% modal
+                    di satu saham.</span>
+            </li>
+            <li class="tip-item">
+                <span class="tip-icon cross"><i class="fas fa-times"></i></span>
+                <span class="tip-text"><strong>Jangan Ikut Rumor</strong> - Verifikasi informasi sebelum trading. Banyak
+                    rumor sengaja disebarkan untuk menjebak retail.</span>
+            </li>
+            <li class="tip-item">
+                <span class="tip-icon cross"><i class="fas fa-times"></i></span>
+                <span class="tip-text"><strong>Jangan Averaging Down Saham Gorengan</strong> - Cut loss di saham
+                    spekulatif. Averaging down hanya untuk saham fundamental bagus.</span>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Warnings -->
+    <div class="tips-section">
+        <div class="section-header">
+            <div class="section-icon warning">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="section-title">Peringatan Penting</div>
+        </div>
+        <ul class="tip-list">
+            <li class="tip-item">
+                <span class="tip-icon warn"><i class="fas fa-exclamation"></i></span>
+                <span class="tip-text"><strong>Hati-hati Saham Gorengan</strong> - Volatilitas tinggi, bisa profit besar
+                    tapi juga rugi besar dalam hitungan menit.</span>
+            </li>
+            <li class="tip-item">
+                <span class="tip-icon warn"><i class="fas fa-exclamation"></i></span>
+                <span class="tip-text"><strong>Waspada Pump & Dump</strong> - Jika saham naik drastis tanpa berita
+                    fundamental, kemungkinan besar pump & dump.</span>
+            </li>
+            <li class="tip-item">
+                <span class="tip-icon warn"><i class="fas fa-exclamation"></i></span>
+                <span class="tip-text"><strong>Jangan Gunakan Uang Panas</strong> - Hanya trading dengan uang yang siap
+                    hilang 100%. Jangan pakai uang kebutuhan.</span>
+            </li>
+            <li class="tip-item">
+                <span class="tip-icon warn"><i class="fas fa-exclamation"></i></span>
+                <span class="tip-text"><strong>Verifikasi Rekomendasi</strong> - Jangan blindly follow rekomendasi.
+                    Analisis sendiri sebelum entry.</span>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Mindset -->
+    <div class="tips-section">
+        <div class="section-header">
+            <div class="section-icon mindset">
+                <i class="fas fa-brain"></i>
+            </div>
+            <div class="section-title">Mindset Trader Sukses</div>
+        </div>
+        <ul class="tip-list">
+            <li class="tip-item">
+                <span class="tip-icon star"><i class="fas fa-star"></i></span>
+                <span class="tip-text"><strong>Fokus pada Proses</strong> - Hasil jangka pendek bisa random. Fokus pada
+                    eksekusi plan yang konsisten.</span>
+            </li>
+            <li class="tip-item">
+                <span class="tip-icon star"><i class="fas fa-star"></i></span>
+                <span class="tip-text"><strong>Terima Kerugian</strong> - Loss adalah bagian dari trading. Yang penting
+                    win rate + RR positif secara keseluruhan.</span>
+            </li>
+            <li class="tip-item">
+                <span class="tip-icon star"><i class="fas fa-star"></i></span>
+                <span class="tip-text"><strong>Sabar dan Disiplin</strong> - Tunggu setup yang tepat. Tidak ada posisi
+                    juga adalah posisi.</span>
+            </li>
+            <li class="tip-item">
+                <span class="tip-icon star"><i class="fas fa-star"></i></span>
+                <span class="tip-text"><strong>Terus Belajar</strong> - Market selalu berubah. Trader sukses tidak
+                    pernah berhenti belajar dan beradaptasi.</span>
+            </li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

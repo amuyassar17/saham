@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}IDX Trading System{% endblock %}</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Plotly for Charts -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+    <!-- Mobile Menu Button -->
+    <button class="mobile-menu-btn" id="mobile-menu-btn" onclick="toggleSidebar()">
+        <i class="fas fa-bars" id="menu-icon"></i>
+    </button>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <div class="page-wrapper">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <div
+                    style="width: 40px; height: 40px; background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-chart-line" style="color: white; font-size: 1.25rem;"></i>
+                </div>
+                <div style="flex: 1;">
+                    <h1 class="text-gradient">IDX Trading</h1>
+                    {% if current_user.is_authenticated and current_user.tier and current_user.tier != 'free' %}
+                    <div style="margin-top: 0.25rem;">
+                        {% if current_user.tier == 'supporter' %}
+                        <span
+                            style="font-size: 0.65rem; padding: 0.15rem 0.4rem; background: linear-gradient(135deg, #10b981, #059669); color: white; border-radius: 8px; font-weight: 600;">
+                            <i class="fas fa-heart"></i> SUPPORTER
+                        </span>
+                        {% elif current_user.tier == 'premium' %}
+                        <span
+                            style="font-size: 0.65rem; padding: 0.15rem 0.4rem; background: linear-gradient(135deg, #f59e0b, #d97706); color: white; border-radius: 8px; font-weight: 600;">
+                            <i class="fas fa-crown"></i> PREMIUM
+                        </span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Stock Search -->
+            <div class="mb-3" style="position: relative;">
+                <div style="position: relative;">
+                    <input type="text" id="stock-search" class="form-input" placeholder="Cari saham (BBCA, TLKM...)"
+                        autocomplete="off" style="padding-left: 2.5rem;">
+                    <i class="fas fa-search"
+                        style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+                </div>
+                <div id="search-results"
+                    style="position: absolute; top: 100%; left: 0; right: 0; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-top: 0.25rem; max-height: 300px; overflow-y: auto; display: none; z-index: 1000;">
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Menu Utama</div>
+                <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="{{ url_for('day_trading') }}"
+                    class="nav-link {% if request.endpoint == 'day_trading' %}active{% endif %}">
+                    <i class="fas fa-bolt"></i>
+                    <span>Day Trading</span>
+                </a>
+                <a href="{{ url_for('swing_trading') }}"
+                    class="nav-link {% if request.endpoint == 'swing_trading' %}active{% endif %}">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Swing Trading</span>
+                </a>
+                <a href="{{ url_for('overnight') }}"
+                    class="nav-link {% if request.endpoint == 'overnight' %}active{% endif %}">
+                    <i class="fas fa-moon"></i>
+                    <span>Overnight</span>
+                </a>
+                <a href="{{ url_for('ai_recommendations') }}"
+                    class="nav-link {% if request.endpoint == 'ai_recommendations' %}active{% endif %}">
+                    <i class="fas fa-robot" style="color: var(--accent-purple);"></i>
+                    <span>AI Recommendations</span>
+                    <span
+                        style="font-size: 0.65rem; padding: 0.1rem 0.3rem; background: linear-gradient(135deg, #8b5cf6, #6366f1); border-radius: 3px; margin-left: auto;">AI</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">My Trading</div>
+                <a href="{{ url_for('watchlist') }}"
+                    class="nav-link {% if request.endpoint == 'watchlist' %}active{% endif %}">
+                    <i class="fas fa-star"></i>
+                    <span>Watchlist</span>
+                </a>
+                <a href="{{ url_for('portfolio') }}"
+                    class="nav-link {% if request.endpoint == 'portfolio' %}active{% endif %}">
+                    <i class="fas fa-briefcase"></i>
+                    <span>Portfolio</span>
+                </a>
+                <a href="{{ url_for('stock_summary') }}"
+                    class="nav-link {% if request.endpoint == 'stock_summary' %}active{% endif %}">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Stock Summary</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Investment</div>
+                <a href="{{ url_for('dividend_analysis') }}"
+                    class="nav-link {% if request.endpoint == 'dividend_analysis' %}active{% endif %}">
+                    <i class="fas fa-coins" style="color: #10b981;"></i>
+                    <span>Dividend Analysis</span>
+                </a>
+                <a href="{{ url_for('support_page') }}"
+                    class="nav-link {% if request.endpoint == 'support_page' %}active{% endif %}">
+                    <i class="fas fa-heart" style="color: #ef4444;"></i>
+                    <span>Support Us</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Screener</div>
+                <a href="{{ url_for('screener') }}"
+                    class="nav-link {% if request.endpoint == 'screener' %}active{% endif %}">
+                    <i class="fas fa-filter"></i>
+                    <span>Stock Screener</span>
+                </a>
+                <a href="{{ url_for('sectors') }}"
+                    class="nav-link {% if request.endpoint == 'sectors' %}active{% endif %}">
+                    <i class="fas fa-th-large"></i>
+                    <span>Sektor & Index</span>
+                </a>
+                <a href="{{ url_for('calculator') }}"
+                    class="nav-link {% if request.endpoint == 'calculator' %}active{% endif %}">
+                    <i class="fas fa-calculator"></i>
+                    <span>Kalkulator</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Market</div>
+                <a href="{{ url_for('gorengan') }}"
+                    class="nav-link {% if request.endpoint == 'gorengan' %}active{% endif %}">
+                    <i class="fas fa-fire" style="color: #f97316;"></i>
+                    <span>Saham Gorengan</span>
+                    <span
+                        style="font-size: 0.65rem; padding: 0.1rem 0.3rem; background: linear-gradient(135deg, #f97316, #dc2626); border-radius: 3px; margin-left: auto;">HOT</span>
+                </a>
+                <a href="{{ url_for('broker_activity') }}"
+                    class="nav-link {% if request.endpoint == 'broker_activity' %}active{% endif %}">
+                    <i class="fas fa-exchange-alt" style="color: var(--accent-blue);"></i>
+                    <span>Broker Activity</span>
+                    <span
+                        style="font-size: 0.6rem; padding: 0.1rem 0.3rem; background: rgba(59, 130, 246, 0.2); border-radius: 3px; color: var(--accent-blue); margin-left: auto;">SIM</span>
+                </a>
+                <a href="#" class="nav-link" onclick="loadGainersLosers()">
+                    <i class="fas fa-arrow-trend-up"></i>
+                    <span>Top Gainers</span>
+                </a>
+                <a href="#" class="nav-link" onclick="loadHighVolume()">
+                    <i class="fas fa-volume-high"></i>
+                    <span>High Volume</span>
+                </a>
+            </div>
+
+            <!-- Education Section -->
+            <div class="nav-section">
+                <div class="nav-section-title">Edukasi</div>
+                <a href="{{ url_for('education') }}"
+                    class="nav-link {% if request.endpoint == 'education' %}active{% endif %}">
+                    <i class="fas fa-graduation-cap" style="color: #10b981;"></i>
+                    <span>Pusat Edukasi</span>
+                </a>
+                <a href="{{ url_for('education_glossary') }}"
+                    class="nav-link {% if request.endpoint == 'education_glossary' %}active{% endif %}">
+                    <i class="fas fa-book" style="color: #3b82f6;"></i>
+                    <span>Glosarium</span>
+                </a>
+                <a href="{{ url_for('education_tutorials') }}"
+                    class="nav-link {% if request.endpoint and 'education_tutorial' in request.endpoint %}active{% endif %}">
+                    <i class="fas fa-book-open" style="color: #10b981;"></i>
+                    <span>Tutorial</span>
+                </a>
+                <a href="{{ url_for('education_library') }}"
+                    class="nav-link {% if request.endpoint == 'education_library' %}active{% endif %}">
+                    <i class="fas fa-book-reader" style="color: #6366f1;"></i>
+                    <span>Perpustakaan</span>
+                </a>
+                <a href="{{ url_for('education_videos') }}"
+                    class="nav-link {% if request.endpoint == 'education_videos' %}active{% endif %}">
+                    <i class="fas fa-play-circle" style="color: #ef4444;"></i>
+                    <span>Video</span>
+                </a>
+                <a href="{{ url_for('education_tips') }}"
+                    class="nav-link {% if request.endpoint == 'education_tips' %}active{% endif %}">
+                    <i class="fas fa-lightbulb" style="color: #f59e0b;"></i>
+                    <span>Tips Trading</span>
+                </a>
+                <a href="{{ url_for('education_quiz') }}"
+                    class="nav-link {% if request.endpoint == 'education_quiz' %}active{% endif %}">
+                    <i class="fas fa-question-circle" style="color: #8b5cf6;"></i>
+                    <span>Quiz</span>
+                </a>
+            </div>
+
+            <!-- User Profile Section -->
+            {% if current_user.is_authenticated %}
+            <div class="user-profile-section"
+                style="margin-top: auto; padding: 1rem; background: var(--bg-input); border-radius: var(--radius-md); margin: 1rem 0;">
+                <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
+                    {% if current_user.avatar_url %}
+                    <img src="{{ current_user.avatar_url }}" alt="Avatar"
+                        style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                    {% else %}
+                    <div
+                        style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">
+                        {{ current_user.name[0].upper() }}
+                    </div>
+                    {% endif %}
+                    <div style="overflow: hidden;">
+                        <div
+                            style="font-weight: 600; font-size: 0.9rem; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            {{ current_user.name }}</div>
+                        <div
+                            style="font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            {{ current_user.email }}</div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <span
+                        style="padding: 0.25rem 0.5rem; background: {% if current_user.subscription_type == 'premium' %}linear-gradient(135deg, #f59e0b, #d97706){% elif current_user.subscription_type == 'pro' %}linear-gradient(135deg, #3b82f6, #1d4ed8){% else %}var(--bg-card){% endif %}; border-radius: var(--radius-sm); font-size: 0.7rem; font-weight: 600; text-transform: uppercase;">
+                        {{ current_user.subscription_type or 'free' }}
+                    </span>
+                </div>
+                <a href="{{ url_for('auth.logout') }}"
+                    style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 0.75rem; padding: 0.5rem; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: var(--radius-sm); color: #fca5a5; font-size: 0.85rem; text-decoration: none; transition: all 0.2s;">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </a>
+            </div>
+            {% endif %}
+
+            <!-- Market Status -->
+            <div class="mt-4" style="padding: 1rem; background: var(--bg-input); border-radius: var(--radius-md);">
+                <div class="flex items-center gap-2 mb-2">
+                    <span id="market-status-dot"
+                        style="width: 8px; height: 8px; border-radius: 50%; background: var(--success); animation: pulse 2s infinite;"></span>
+                    <span id="market-status-text" style="font-size: 0.875rem;">Checking...</span>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);" id="current-time"></div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast"
+        style="position: fixed; bottom: 2rem; right: 2rem; padding: 1rem 1.5rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); display: none; z-index: 1000;">
+        <span id="toast-message"></span>
+    </div>
+
+    <script>
+        // Mobile Sidebar Toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            const menuIcon = document.getElementById('menu-icon');
+
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+
+            if (sidebar.classList.contains('active')) {
+                menuIcon.classList.remove('fa-bars');
+                menuIcon.classList.add('fa-times');
+            } else {
+                menuIcon.classList.remove('fa-times');
+                menuIcon.classList.add('fa-bars');
+            }
+        }
+
+        function closeSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            const menuIcon = document.getElementById('menu-icon');
+
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+            menuIcon.classList.remove('fa-times');
+            menuIcon.classList.add('fa-bars');
+        }
+
+        // Close sidebar when clicking a nav link (for mobile)
+        document.addEventListener('DOMContentLoaded', function () {
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function () {
+                    if (window.innerWidth <= 1024) {
+                        closeSidebar();
+                    }
+                });
+            });
+        });
+
+        // Market Status Check
+        function updateMarketStatus() {
+            const now = new Date();
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            const day = now.getDay();
+
+            const dot = document.getElementById('market-status-dot');
+            const text = document.getElementById('market-status-text');
+
+            // Weekend
+            if (day === 0 || day === 6) {
+                dot.style.background = 'var(--text-muted)';
+                text.textContent = 'Market Tutup';
+                return;
+            }
+
+            // Session 1: 09:00 - 11:30
+            // Session 2: 13:30 - 15:00
+            const isSession1 = (hours === 9) || (hours === 10) || (hours === 11 && minutes <= 30);
+            const isSession2 = (hours === 13 && minutes >= 30) || (hours === 14) || (hours === 15 && minutes === 0);
+
+            if (isSession1 || isSession2) {
+                dot.style.background = 'var(--success)';
+                text.textContent = 'Market Buka';
+            } else if (hours >= 15 || hours < 9) {
+                dot.style.background = 'var(--danger)';
+                text.textContent = 'Market Tutup';
+            } else {
+                dot.style.background = 'var(--warning)';
+                text.textContent = 'Istirahat';
+            }
+        }
+
+        // Update time
+        function updateTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('current-time').textContent = timeStr + ' WIB';
+        }
+
+        // Toast notification
+        function showToast(message, duration = 3000) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = message;
+            toast.style.display = 'block';
+
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, duration);
+        }
+
+        // Format currency
+        function formatRupiah(number) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(number);
+        }
+
+        // Format percentage
+        function formatPercent(number) {
+            const sign = number >= 0 ? '+' : '';
+            return sign + number.toFixed(2) + '%';
+        }
+
+        // API helper
+        async function fetchAPI(endpoint) {
+            try {
+                const response = await fetch(endpoint);
+                if (!response.ok) throw new Error('API Error');
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                showToast('Error loading data');
+                return null;
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateMarketStatus();
+            updateTime();
+            setInterval(updateTime, 1000);
+            setInterval(updateMarketStatus, 60000);
+
+            // Initialize search
+            initStockSearch();
+        });
+
+        // Stock Search
+        let searchTimeout = null;
+        const stockList = [
+            // LQ45 + Popular stocks
+            { symbol: 'ACES', name: 'Ace Hardware Indonesia Tbk', sector: 'Perdagangan' },
+            { symbol: 'ADRO', name: 'Adaro Energy Indonesia Tbk', sector: 'Energi' },
+            { symbol: 'AKRA', name: 'AKR Corporindo Tbk', sector: 'Perdagangan' },
+            { symbol: 'AMRT', name: 'Sumber Alfaria Trijaya Tbk', sector: 'Perdagangan' },
+            { symbol: 'ANTM', name: 'Aneka Tambang Tbk', sector: 'Bahan Baku' },
+            { symbol: 'ASII', name: 'Astra International Tbk', sector: 'Perindustrian' },
+            { symbol: 'BBCA', name: 'Bank Central Asia Tbk', sector: 'Keuangan' },
+            { symbol: 'BBNI', name: 'Bank Negara Indonesia Tbk', sector: 'Keuangan' },
+            { symbol: 'BBRI', name: 'Bank Rakyat Indonesia Tbk', sector: 'Keuangan' },
+            { symbol: 'BBTN', name: 'Bank Tabungan Negara Tbk', sector: 'Keuangan' },
+            { symbol: 'BFIN', name: 'BFI Finance Indonesia Tbk', sector: 'Keuangan' },
+            { symbol: 'BMRI', name: 'Bank Mandiri Tbk', sector: 'Keuangan' },
+            { symbol: 'BRPT', name: 'Barito Pacific Tbk', sector: 'Bahan Baku' },
+            { symbol: 'BRIS', name: 'Bank Syariah Indonesia Tbk', sector: 'Keuangan' },
+            { symbol: 'BSDE', name: 'Bumi Serpong Damai Tbk', sector: 'Properti' },
+            { symbol: 'BUKA', name: 'Bukalapak.com Tbk', sector: 'Teknologi' },
+            { symbol: 'CPIN', name: 'Charoen Pokphand Indonesia Tbk', sector: 'Konsumer' },
+            { symbol: 'CTRA', name: 'Ciputra Development Tbk', sector: 'Properti' },
+            { symbol: 'EMTK', name: 'Elang Mahkota Teknologi Tbk', sector: 'Teknologi' },
+            { symbol: 'ERAA', name: 'Erajaya Swasembada Tbk', sector: 'Perdagangan' },
+            { symbol: 'EXCL', name: 'XL Axiata Tbk', sector: 'Infrastruktur' },
+            { symbol: 'GGRM', name: 'Gudang Garam Tbk', sector: 'Konsumer' },
+            { symbol: 'GOTO', name: 'GoTo Gojek Tokopedia Tbk', sector: 'Teknologi' },
+            { symbol: 'HMSP', name: 'HM Sampoerna Tbk', sector: 'Konsumer' },
+            { symbol: 'ICBP', name: 'Indofood CBP Sukses Makmur Tbk', sector: 'Konsumer' },
+            { symbol: 'INCO', name: 'Vale Indonesia Tbk', sector: 'Bahan Baku' },
+            { symbol: 'INDF', name: 'Indofood Sukses Makmur Tbk', sector: 'Konsumer' },
+            { symbol: 'INKP', name: 'Indah Kiat Pulp & Paper Tbk', sector: 'Bahan Baku' },
+            { symbol: 'INTP', name: 'Indocement Tunggal Prakarsa Tbk', sector: 'Bahan Baku' },
+            { symbol: 'ISAT', name: 'Indosat Tbk', sector: 'Infrastruktur' },
+            { symbol: 'ITMG', name: 'Indo Tambangraya Megah Tbk', sector: 'Energi' },
+            { symbol: 'KLBF', name: 'Kalbe Farma Tbk', sector: 'Kesehatan' },
+            { symbol: 'MAPI', name: 'Mitra Adiperkasa Tbk', sector: 'Perdagangan' },
+            { symbol: 'MDKA', name: 'Merdeka Copper Gold Tbk', sector: 'Bahan Baku' },
+            { symbol: 'MEDC', name: 'Medco Energi Internasional Tbk', sector: 'Energi' },
+            { symbol: 'MIKA', name: 'Mitra Keluarga Karyasehat Tbk', sector: 'Kesehatan' },
+            { symbol: 'MYOR', name: 'Mayora Indah Tbk', sector: 'Konsumer' },
+            { symbol: 'PGAS', name: 'Perusahaan Gas Negara Tbk', sector: 'Infrastruktur' },
+            { symbol: 'PTBA', name: 'Bukit Asam Tbk', sector: 'Energi' },
+            { symbol: 'SIDO', name: 'Industri Jamu Sido Muncul Tbk', sector: 'Kesehatan' },
+            { symbol: 'SMGR', name: 'Semen Indonesia Tbk', sector: 'Bahan Baku' },
+            { symbol: 'SMRA', name: 'Summarecon Agung Tbk', sector: 'Properti' },
+            { symbol: 'SRTG', name: 'Saratoga Investama Sedaya Tbk', sector: 'Keuangan' },
+            { symbol: 'TBIG', name: 'Tower Bersama Infrastructure Tbk', sector: 'Infrastruktur' },
+            { symbol: 'TINS', name: 'Timah Tbk', sector: 'Bahan Baku' },
+            { symbol: 'TKIM', name: 'Pabrik Kertas Tjiwi Kimia Tbk', sector: 'Bahan Baku' },
+            { symbol: 'TLKM', name: 'Telkom Indonesia Tbk', sector: 'Infrastruktur' },
+            { symbol: 'TOWR', name: 'Sarana Menara Nusantara Tbk', sector: 'Infrastruktur' },
+            { symbol: 'UNTR', name: 'United Tractors Tbk', sector: 'Perindustrian' },
+            { symbol: 'UNVR', name: 'Unilever Indonesia Tbk', sector: 'Konsumer' },
+            { symbol: 'WIKA', name: 'Wijaya Karya Tbk', sector: 'Infrastruktur' },
+            { symbol: 'WSKT', name: 'Waskita Karya Tbk', sector: 'Infrastruktur' },
+        ];
+
+        function initStockSearch() {
+            const searchInput = document.getElementById('stock-search');
+            const resultsDiv = document.getElementById('search-results');
+
+            if (!searchInput) return;
+
+            // Input event with debounce
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.trim().toUpperCase();
+
+                if (searchTimeout) clearTimeout(searchTimeout);
+
+                if (query.length < 1) {
+                    resultsDiv.style.display = 'none';
+                    return;
+                }
+
+                searchTimeout = setTimeout(() => {
+                    searchStocks(query);
+                }, 150);
+            });
+
+            // Enter to go to first result or typed symbol
+            searchInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    const query = searchInput.value.trim().toUpperCase();
+                    if (query.length >= 2) {
+                        window.location.href = `/stock/${query}`;
+                    }
+                }
+            });
+
+            // Close results when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!searchInput.contains(e.target) && !resultsDiv.contains(e.target)) {
+                    resultsDiv.style.display = 'none';
+                }
+            });
+        }
+
+        async function searchStocks(query) {
+            const resultsDiv = document.getElementById('search-results');
+
+            // Show loading
+            resultsDiv.innerHTML = '<div style="padding: 0.75rem 1rem; color: var(--text-muted);">Mencari...</div>';
+            resultsDiv.style.display = 'block';
+
+            try {
+                // Fetch from API
+                const response = await fetch(`/api/stocks/search?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                const matches = data.stocks || [];
+
+                if (matches.length === 0) {
+                    // Show option to search anyway
+                    resultsDiv.innerHTML = `
+                        <a href="/stock/${query}" style="display: block; padding: 0.75rem 1rem; color: var(--text-secondary); border-bottom: 1px solid var(--border-color);">
+                            <i class="fas fa-search"></i> Cari "${query}"
+                        </a>
+                    `;
+                    return;
+                }
+
+                resultsDiv.innerHTML = matches.map(stock => `
+                    <a href="/stock/${stock.symbol}" style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-color); transition: background 0.15s;" 
+                       onmouseover="this.style.background='var(--bg-card-hover)'" 
+                       onmouseout="this.style.background='transparent'">
+                        <div>
+                            <div style="font-weight: 600; color: var(--text-primary);">${stock.symbol}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">${stock.name}</div>
+                        </div>
+                        <span style="font-size: 0.7rem; padding: 0.2rem 0.5rem; background: var(--bg-input); border-radius: var(--radius-sm); color: var(--text-secondary);">
+                            ${stock.sector || ''}
+                        </span>
+                    </a>
+                `).join('');
+            } catch (error) {
+                console.error('Search error:', error);
+                resultsDiv.innerHTML = `
+                    <a href="/stock/${query}" style="display: block; padding: 0.75rem 1rem; color: var(--text-secondary);">
+                        <i class="fas fa-search"></i> Cari "${query}"
+                    </a>
+                `;
+            }
+        }
+    </script>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+
+</html>
+<!-- Check for pending donation after login -->
+<script>
+if (typeof checkPendingDonation === 'function') {
+    checkPendingDonation();
+}
+</script>

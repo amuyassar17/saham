@@ -1,0 +1,547 @@
+{% extends "base.html" %}
+
+{% block title %}AI Recommendations - IDX Trading System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-robot" style="color: var(--accent-purple);"></i>
+            AI Stock Recommendations
+        </h1>
+        <p class="page-subtitle">Analisis saham berbasis AI dengan multiple model pilihan</p>
+    </div>
+</div>
+
+<!-- AI Model Selection -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-brain"></i>
+            Pilih AI Model
+        </h3>
+    </div>
+    <div class="card-body">
+        <div id="model-selector" class="grid grid-cols-3 gap-3">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stock Search -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-search"></i>
+            Cari Saham
+        </h3>
+    </div>
+    <div class="card-body">
+        <div class="flex gap-3">
+            <input type="text" id="stock-symbol" class="form-input"
+                placeholder="Masukkan kode saham (contoh: BBCA, BBRI, TLKM)" style="flex: 1;">
+            <button class="btn btn-primary" onclick="getAIRecommendation()" id="analyze-btn">
+                <i class="fas fa-magic"></i>
+                Analisis dengan AI
+            </button>
+        </div>
+        <p style="margin-top: 0.5rem; font-size: 0.875rem; color: var(--text-muted);">
+            <i class="fas fa-info-circle"></i>
+            Masukkan kode saham tanpa suffix .JK
+        </p>
+    </div>
+</div>
+
+<!-- AI Recommendation Result -->
+<div id="ai-result" style="display: none;">
+    <!-- Will be populated by JavaScript -->
+</div>
+
+<!-- Market Sentiment Section -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-chart-line"></i>
+            Market Sentiment AI
+        </h3>
+        <button class="btn btn-secondary btn-sm" onclick="getMarketSentiment()">
+            <i class="fas fa-sync-alt"></i>
+            Refresh
+        </button>
+    </div>
+    <div id="market-sentiment" class="card-body">
+        <div class="text-center text-muted">
+            <i class="fas fa-info-circle"></i>
+            Klik "Refresh" untuk mendapatkan analisis sentiment pasar dari AI
+        </div>
+    </div>
+</div>
+
+<!-- Info Section -->
+<div class="grid grid-cols-3 mt-4">
+    <div class="card">
+        <h4 style="color: var(--accent-purple); margin-bottom: 0.75rem;">
+            <i class="fas fa-robot"></i> Tentang AI Recommendations
+        </h4>
+        <ul style="color: var(--text-secondary); font-size: 0.875rem; padding-left: 1.25rem;">
+            <li>Analisis berbasis AI menggunakan OpenRouter</li>
+            <li>Multiple model AI gratis tersedia</li>
+            <li>Rekomendasi BUY/SELL/HOLD dengan reasoning</li>
+            <li>Target price dan stop loss suggestions</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h4 style="color: var(--warning); margin-bottom: 0.75rem;">
+            <i class="fas fa-exclamation-triangle"></i> Disclaimer
+        </h4>
+        <ul style="color: var(--text-secondary); font-size: 0.875rem; padding-left: 1.25rem;">
+            <li>AI recommendations bukan financial advice</li>
+            <li>Selalu lakukan riset sendiri (DYOR)</li>
+            <li>Gunakan risk management yang baik</li>
+            <li>Past performance ≠ future results</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h4 style="color: var(--accent-blue); margin-bottom: 0.75rem;">
+            <i class="fas fa-lightbulb"></i> Tips Penggunaan
+        </h4>
+        <ul style="color: var(--text-secondary); font-size: 0.875rem; padding-left: 1.25rem;">
+            <li>Coba berbagai model AI untuk perbandingan</li>
+            <li>Kombinasikan dengan analisis teknikal manual</li>
+            <li>Perhatikan confidence level dari AI</li>
+            <li>Gunakan sebagai second opinion</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    let selectedModel = null;
+    let availableModels = [];
+
+    // Load available AI models
+    async function loadModels() {
+        try {
+            const res = await fetch('/api/ai/models');
+            const data = await res.json();
+
+            if (data.error) {
+                showToast('Error loading models: ' + data.error, 'error');
+                return;
+            }
+
+            availableModels = data.models;
+            selectedModel = data.default_model;
+
+            renderModelSelector();
+        } catch (error) {
+            showToast('Gagal memuat AI models', 'error');
+            console.error(error);
+        }
+    }
+
+    // Render model selector
+    function renderModelSelector() {
+        const container = document.getElementById('model-selector');
+
+        container.innerHTML = availableModels.map(model => `
+            <div 
+                class="model-card ${model.id === selectedModel ? 'selected' : ''}" 
+                onclick="selectModel('${model.id}')"
+                style="
+                    padding: 1rem;
+                    border: 2px solid ${model.id === selectedModel ? 'var(--accent-purple)' : 'var(--border-color)'};
+                    border-radius: var(--radius-md);
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                    background: ${model.id === selectedModel ? 'rgba(139, 92, 246, 0.1)' : 'var(--bg-card)'};
+                "
+            >
+                <div style="font-size: 2rem; text-align: center; margin-bottom: 0.5rem;">
+                    ${model.icon}
+                </div>
+                <h4 style="font-size: 0.875rem; margin-bottom: 0.25rem; text-align: center;">
+                    ${model.name}
+                </h4>
+                <p style="font-size: 0.75rem; color: var(--text-muted); text-align: center; margin: 0;">
+                    ${model.description}
+                </p>
+                ${model.id === selectedModel ? `
+                    <div style="margin-top: 0.5rem; text-align: center;">
+                        <span style="font-size: 0.7rem; padding: 0.25rem 0.5rem; background: var(--accent-purple); color: white; border-radius: var(--radius-sm);">
+                            <i class="fas fa-check"></i> Selected
+                        </span>
+                    </div>
+                ` : ''}
+            </div>
+        `).join('');
+    }
+
+    // Select AI model
+    function selectModel(modelId) {
+        selectedModel = modelId;
+        renderModelSelector();
+        showToast('Model dipilih: ' + availableModels.find(m => m.id === modelId).name);
+    }
+
+    // Get AI recommendation for a stock
+    async function getAIRecommendation() {
+        const symbol = document.getElementById('stock-symbol').value.trim().toUpperCase();
+
+        if (!symbol) {
+            showToast('Masukkan kode saham terlebih dahulu', 'error');
+            return;
+        }
+
+        const btn = document.getElementById('analyze-btn');
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menganalisis...';
+
+        const resultDiv = document.getElementById('ai-result');
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = `
+            <div class="card">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 1rem;">AI sedang menganalisis ${symbol}...</p>
+                </div>
+            </div>
+        `;
+
+        try {
+            const res = await fetch(`/api/ai/recommendation/${symbol}?model=${selectedModel}`);
+            const data = await res.json();
+
+            if (data.error) {
+                resultDiv.innerHTML = `
+                    <div class="card">
+                        <div class="empty-state">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <h3>Error</h3>
+                            <p>${data.error}</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            renderAIRecommendation(data);
+        } catch (error) {
+            resultDiv.innerHTML = `
+                <div class="card">
+                    <div class="empty-state">
+                        <i class="fas fa-times-circle"></i>
+                        <h3>Gagal Mendapatkan Rekomendasi</h3>
+                        <p>${error.message}</p>
+                    </div>
+                </div>
+            `;
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
+    }
+
+    // Render AI recommendation
+    function renderAIRecommendation(data) {
+        const resultDiv = document.getElementById('ai-result');
+
+        const recommendationColor = {
+            'BUY': 'var(--success)',
+            'SELL': 'var(--danger)',
+            'HOLD': 'var(--warning)'
+        }[data.recommendation] || 'var(--text-secondary)';
+
+        const riskColor = {
+            'LOW': 'var(--success)',
+            'MEDIUM': 'var(--warning)',
+            'HIGH': 'var(--danger)'
+        }[data.risk_level] || 'var(--text-secondary)';
+
+        const modelName = availableModels.find(m => m.id === data.model_used)?.name || data.model_used;
+
+        resultDiv.innerHTML = `
+            <div class="card mb-4" style="background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(59, 130, 246, 0.05));">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-chart-bar"></i>
+                        AI Analysis: ${data.symbol}
+                    </h3>
+                    <span style="font-size: 0.75rem; padding: 0.25rem 0.5rem; background: var(--bg-input); border-radius: var(--radius-sm);">
+                        ${modelName}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <!-- Recommendation Badge -->
+                    <div class="flex flex-between items-center mb-4">
+                        <div>
+                            <div style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 0.25rem;">
+                                Rekomendasi AI
+                            </div>
+                            <div style="font-size: 2rem; font-weight: bold; color: ${recommendationColor};">
+                                ${data.recommendation}
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 0.25rem;">
+                                Confidence
+                            </div>
+                            <div style="font-size: 1.5rem; font-weight: bold;">
+                                ${data.confidence}%
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Price Info -->
+                    <div class="grid grid-cols-3 gap-3 mb-4">
+                        <div style="padding: 1rem; background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem;">
+                                Harga Saat Ini
+                            </div>
+                            <div style="font-size: 1.25rem; font-weight: bold; color: var(--accent-blue);">
+                                Rp ${data.current_price?.toLocaleString()}
+                            </div>
+                        </div>
+                        <div style="padding: 1rem; background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem;">
+                                Target Price
+                            </div>
+                            <div style="font-size: 1.25rem; font-weight: bold; color: var(--success);">
+                                Rp ${data.target_price?.toLocaleString()}
+                            </div>
+                        </div>
+                        <div style="padding: 1rem; background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem;">
+                                Stop Loss
+                            </div>
+                            <div style="font-size: 1.25rem; font-weight: bold; color: var(--danger);">
+                                Rp ${data.stop_loss?.toLocaleString()}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Risk & Time Horizon -->
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <div style="padding: 0.75rem; background: rgba(${riskColor === 'var(--success)' ? '34, 197, 94' : riskColor === 'var(--warning)' ? '245, 158, 11' : '239, 68, 68'}, 0.1); border-radius: var(--radius-md); border: 1px solid ${riskColor};">
+                            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem;">
+                                Risk Level
+                            </div>
+                            <div style="font-size: 1rem; font-weight: bold; color: ${riskColor};">
+                                <i class="fas fa-exclamation-triangle"></i> ${data.risk_level}
+                            </div>
+                        </div>
+                        <div style="padding: 0.75rem; background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem;">
+                                Time Horizon
+                            </div>
+                            <div style="font-size: 1rem; font-weight: bold;">
+                                <i class="fas fa-clock"></i> ${data.time_horizon}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reasoning -->
+                    <div style="padding: 1rem; background: var(--bg-card); border-radius: var(--radius-md); border-left: 4px solid var(--accent-purple); margin-bottom: 1rem;">
+                        <h4 style="font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--accent-purple);">
+                            <i class="fas fa-lightbulb"></i> AI Reasoning
+                        </h4>
+                        <p style="margin: 0; color: var(--text-secondary); line-height: 1.6;">
+                            ${data.reasoning}
+                        </p>
+                    </div>
+
+                    <!-- Key Signals -->
+                    ${data.key_signals && data.key_signals.length > 0 ? `
+                        <div style="margin-bottom: 1rem;">
+                            <h4 style="font-size: 0.875rem; margin-bottom: 0.5rem;">
+                                <i class="fas fa-signal"></i> Key Signals
+                            </h4>
+                            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                                ${data.key_signals.map(signal => `
+                                    <span style="padding: 0.5rem 0.75rem; background: var(--bg-input); border-radius: var(--radius-md); font-size: 0.875rem;">
+                                        <i class="fas fa-check-circle" style="color: var(--success);"></i> ${signal}
+                                    </span>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <!-- Entry Strategy -->
+                    ${data.entry_strategy ? `
+                        <div style="padding: 1rem; background: var(--bg-card); border-radius: var(--radius-md); border-left: 4px solid var(--accent-blue);">
+                            <h4 style="font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--accent-blue);">
+                                <i class="fas fa-door-open"></i> Entry Strategy
+                            </h4>
+                            <p style="margin: 0; color: var(--text-secondary);">
+                                ${data.entry_strategy}
+                            </p>
+                        </div>
+                    ` : ''}
+
+                    <!-- Timestamp -->
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color); font-size: 0.75rem; color: var(--text-muted); text-align: center;">
+                        <i class="fas fa-clock"></i> Analyzed at ${new Date(data.analyzed_at).toLocaleString('id-ID')}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // Get market sentiment
+    async function getMarketSentiment() {
+        const container = document.getElementById('market-sentiment');
+        container.innerHTML = `
+            <div class="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 1rem;">AI sedang menganalisis sentiment pasar...</p>
+            </div>
+        `;
+
+        try {
+            const res = await fetch(`/api/ai/market-sentiment?model=${selectedModel}`);
+            const data = await res.json();
+
+            if (data.error) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Error</h3>
+                        <p>${data.error}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            renderMarketSentiment(data);
+        } catch (error) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-times-circle"></i>
+                    <h3>Gagal Mendapatkan Sentiment</h3>
+                    <p>${error.message}</p>
+                </div>
+            `;
+        }
+    }
+
+    // Render market sentiment
+    function renderMarketSentiment(data) {
+        const container = document.getElementById('market-sentiment');
+
+        const sentimentColor = {
+            'BULLISH': 'var(--success)',
+            'BEARISH': 'var(--danger)',
+            'NEUTRAL': 'var(--warning)'
+        }[data.sentiment] || 'var(--text-secondary)';
+
+        const sentimentIcon = {
+            'BULLISH': 'fa-arrow-trend-up',
+            'BEARISH': 'fa-arrow-trend-down',
+            'NEUTRAL': 'fa-minus'
+        }[data.sentiment] || 'fa-question';
+
+        container.innerHTML = `
+            <div class="flex flex-between items-center mb-4">
+                <div>
+                    <div style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 0.25rem;">
+                        Market Sentiment
+                    </div>
+                    <div style="font-size: 2rem; font-weight: bold; color: ${sentimentColor};">
+                        <i class="fas ${sentimentIcon}"></i> ${data.sentiment}
+                    </div>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 0.25rem;">
+                        Confidence
+                    </div>
+                    <div style="font-size: 1.5rem; font-weight: bold;">
+                        ${data.confidence}%
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                ${data.key_trends && data.key_trends.length > 0 ? `
+                    <div>
+                        <h4 style="font-size: 0.875rem; margin-bottom: 0.5rem;">
+                            <i class="fas fa-chart-line"></i> Key Trends
+                        </h4>
+                        <ul style="padding-left: 1.25rem; color: var(--text-secondary); font-size: 0.875rem;">
+                            ${data.key_trends.map(trend => `<li>${trend}</li>`).join('')}
+                        </ul>
+                    </div>
+                ` : ''}
+
+                ${data.opportunities && data.opportunities.length > 0 ? `
+                    <div>
+                        <h4 style="font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--success);">
+                            <i class="fas fa-lightbulb"></i> Opportunities
+                        </h4>
+                        <ul style="padding-left: 1.25rem; color: var(--text-secondary); font-size: 0.875rem;">
+                            ${data.opportunities.map(opp => `<li>${opp}</li>`).join('')}
+                        </ul>
+                    </div>
+                ` : ''}
+
+                ${data.risks && data.risks.length > 0 ? `
+                    <div>
+                        <h4 style="font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--danger);">
+                            <i class="fas fa-exclamation-triangle"></i> Risks
+                        </h4>
+                        <ul style="padding-left: 1.25rem; color: var(--text-secondary); font-size: 0.875rem;">
+                            ${data.risks.map(risk => `<li>${risk}</li>`).join('')}
+                        </ul>
+                    </div>
+                ` : ''}
+
+                ${data.sectors_to_watch && data.sectors_to_watch.length > 0 ? `
+                    <div>
+                        <h4 style="font-size: 0.875rem; margin-bottom: 0.5rem;">
+                            <i class="fas fa-eye"></i> Sectors to Watch
+                        </h4>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                            ${data.sectors_to_watch.map(sector => `
+                                <span style="padding: 0.25rem 0.5rem; background: var(--bg-input); border-radius: var(--radius-sm); font-size: 0.75rem;">
+                                    ${sector}
+                                </span>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+            </div>
+
+            ${data.recommendation ? `
+                <div style="margin-top: 1rem; padding: 1rem; background: var(--bg-card); border-radius: var(--radius-md); border-left: 4px solid var(--accent-purple);">
+                    <h4 style="font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--accent-purple);">
+                        <i class="fas fa-comment-dots"></i> AI Recommendation
+                    </h4>
+                    <p style="margin: 0; color: var(--text-secondary);">
+                        ${data.recommendation}
+                    </p>
+                </div>
+            ` : ''}
+
+            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color); font-size: 0.75rem; color: var(--text-muted); text-align: center;">
+                <i class="fas fa-clock"></i> Analyzed at ${new Date(data.analyzed_at).toLocaleString('id-ID')}
+            </div>
+        `;
+    }
+
+    // Enter key to search
+    document.addEventListener('DOMContentLoaded', () => {
+        loadModels();
+
+        document.getElementById('stock-symbol').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                getAIRecommendation();
+            }
+        });
+    });
+</script>
+{% endblock %}

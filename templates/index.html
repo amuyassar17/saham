@@ -1,0 +1,353 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - IDX Trading System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">Selamat datang di IDX Trading System</p>
+    </div>
+    <div class="header-actions">
+        <button class="btn btn-secondary" onclick="refreshData()">
+            <i class="fas fa-sync-alt"></i>
+            Refresh
+        </button>
+    </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="grid grid-cols-4 mb-4">
+    <div class="stat-card">
+        <div class="stat-label">Day Trading Signals</div>
+        <div class="stat-value" id="stat-day-trading">-</div>
+        <div class="stat-change positive">
+            <i class="fas fa-bolt"></i>
+            Top 3 Today
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Swing Trading</div>
+        <div class="stat-value" id="stat-swing">-</div>
+        <div class="stat-change positive">
+            <i class="fas fa-chart-line"></i>
+            Active Signals
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Overnight Picks</div>
+        <div class="stat-value" id="stat-overnight">-</div>
+        <div class="stat-change positive">
+            <i class="fas fa-moon"></i>
+            Tonight
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Stocks Scanned</div>
+        <div class="stat-value" id="stat-scanned">45</div>
+        <div class="stat-change">
+            <i class="fas fa-search"></i>
+            LQ45 Index
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Grid -->
+<div class="grid" style="grid-template-columns: 2fr 1fr;">
+    <!-- Left Column -->
+    <div>
+        <!-- Recommendations Section -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-star" style="color: var(--accent-gold);"></i>
+                    Rekomendasi Hari Ini
+                </h3>
+                <div class="tabs" style="margin: 0; border: none;">
+                    <button class="tab active" onclick="showStrategy('day')">Day Trading</button>
+                    <button class="tab" onclick="showStrategy('swing')">Swing</button>
+                    <button class="tab" onclick="showStrategy('overnight')">Overnight</button>
+                </div>
+            </div>
+
+            <div id="recommendations-container">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Movers -->
+        <div class="grid grid-cols-2">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-arrow-trend-up" style="color: var(--success);"></i>
+                        Top Gainers
+                    </h3>
+                </div>
+                <div id="gainers-list">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-arrow-trend-down" style="color: var(--danger);"></i>
+                        Top Losers
+                    </h3>
+                </div>
+                <div id="losers-list">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column -->
+    <div>
+        <!-- Quick Screener -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-radar" style="color: var(--accent-cyan);"></i>
+                    Quick Screener
+                </h3>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <button class="btn btn-secondary" style="justify-content: flex-start;"
+                    onclick="quickScreen('breakout')">
+                    <i class="fas fa-rocket"></i>
+                    Breakout Stocks
+                </button>
+                <button class="btn btn-secondary" style="justify-content: flex-start;"
+                    onclick="quickScreen('oversold')">
+                    <i class="fas fa-chart-line"></i>
+                    Oversold Bounce
+                </button>
+                <button class="btn btn-secondary" style="justify-content: flex-start;" onclick="quickScreen('volume')">
+                    <i class="fas fa-volume-high"></i>
+                    High Volume
+                </button>
+            </div>
+        </div>
+
+        <!-- Market Indexes -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-list-check" style="color: var(--accent-purple);"></i>
+                    Index Saham
+                </h3>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <a href="#" class="nav-link" onclick="viewIndex('LQ45')">
+                    <span style="flex: 1;">LQ45</span>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">45 saham</span>
+                </a>
+                <a href="#" class="nav-link" onclick="viewIndex('IDX30')">
+                    <span style="flex: 1;">IDX30</span>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">30 saham</span>
+                </a>
+                <a href="#" class="nav-link" onclick="viewIndex('IDXHIDIV20')">
+                    <span style="flex: 1;">IDX High Dividend</span>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">20 saham</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="card" style="background: rgba(245, 158, 11, 0.1); border-color: var(--warning);">
+            <div style="display: flex; gap: 0.75rem;">
+                <i class="fas fa-exclamation-triangle" style="color: var(--warning); font-size: 1.25rem;"></i>
+                <div>
+                    <strong style="color: var(--warning);">Disclaimer</strong>
+                    <p style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                        Rekomendasi ini bukan merupakan ajakan beli atau jual. Lakukan riset sendiri sebelum mengambil
+                        keputusan trading.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    let currentStrategy = 'day';
+
+    async function loadDashboard() {
+        // Load recommendations
+        await loadRecommendations('day');
+
+        // Load gainers/losers
+        await loadGainersLosers();
+
+        // Update stats
+        updateStats();
+    }
+
+    async function loadRecommendations(strategy) {
+        const container = document.getElementById('recommendations-container');
+        container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+        const endpoints = {
+            'day': '/api/recommendations/day-trading',
+            'swing': '/api/recommendations/swing',
+            'overnight': '/api/recommendations/overnight'
+        };
+
+        const data = await fetchAPI(endpoints[strategy]);
+
+        if (!data || !data.recommendations || data.recommendations.length === 0) {
+            container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-search"></i>
+                <p>Tidak ada rekomendasi saat ini</p>
+            </div>
+        `;
+            return;
+        }
+
+        container.innerHTML = data.recommendations.map((rec, index) => `
+        <div class="recommendation-card animate-fade-in" style="animation-delay: ${index * 0.1}s;">
+            <div class="recommendation-header">
+                <div>
+                    <div class="recommendation-symbol">${rec.symbol}</div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                        RSI: ${rec.rsi ? rec.rsi.toFixed(1) : 'N/A'} | Vol: ${rec.volume_ratio ? rec.volume_ratio.toFixed(1) : 1}x
+                    </div>
+                </div>
+                <span class="recommendation-badge ${rec.signal_type.toLowerCase()}">${rec.signal_type}</span>
+            </div>
+            
+            <div class="recommendation-prices">
+                <div class="price-item">
+                    <div class="price-label">Entry</div>
+                    <div class="price-value entry">Rp ${rec.entry_price?.toLocaleString() || '-'}</div>
+                </div>
+                <div class="price-item">
+                    <div class="price-label">Take Profit</div>
+                    <div class="price-value tp">Rp ${rec.take_profit?.toLocaleString() || '-'}</div>
+                </div>
+                <div class="price-item">
+                    <div class="price-label">Stop Loss</div>
+                    <div class="price-value sl">Rp ${rec.stop_loss?.toLocaleString() || '-'}</div>
+                </div>
+            </div>
+            
+            <div class="recommendation-strength">
+                <div class="flex flex-between items-center">
+                    <span style="font-size: 0.875rem;">Kekuatan Sinyal</span>
+                    <span style="font-weight: 600;">${rec.strength}%</span>
+                </div>
+                <div class="strength-bar">
+                    <div class="strength-fill ${rec.strength >= 70 ? 'high' : rec.strength >= 50 ? 'medium' : 'low'}" 
+                         style="width: ${rec.strength}%;"></div>
+                </div>
+            </div>
+            
+            ${rec.notes ? `<p style="margin-top: 1rem; font-size: 0.875rem; color: var(--text-secondary);">${rec.notes}</p>` : ''}
+        </div>
+    `).join('');
+    }
+
+    function showStrategy(strategy) {
+        currentStrategy = strategy;
+
+        // Update tabs
+        document.querySelectorAll('.tab').forEach((tab, index) => {
+            const strategies = ['day', 'swing', 'overnight'];
+            tab.classList.toggle('active', strategies[index] === strategy);
+        });
+
+        loadRecommendations(strategy);
+    }
+
+    async function loadGainersLosers() {
+        const data = await fetchAPI('/api/market/gainers-losers');
+
+        if (!data) return;
+
+        // Render gainers
+        const gainersList = document.getElementById('gainers-list');
+        if (data.gainers && data.gainers.length > 0) {
+            gainersList.innerHTML = data.gainers.slice(0, 5).map(stock => `
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid var(--border-color);">
+                <div>
+                    <div style="font-weight: 600;">${stock.symbol}</div>
+                    <div style="font-size: 0.875rem; color: var(--text-muted);">Rp ${stock.close?.toLocaleString()}</div>
+                </div>
+                <span class="change-badge up">
+                    <i class="fas fa-arrow-up"></i>
+                    ${formatPercent(stock.change_pct)}
+                </span>
+            </div>
+        `).join('');
+        } else {
+            gainersList.innerHTML = '<div class="empty-state">No data</div>';
+        }
+
+        // Render losers
+        const losersList = document.getElementById('losers-list');
+        if (data.losers && data.losers.length > 0) {
+            losersList.innerHTML = data.losers.slice(0, 5).map(stock => `
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid var(--border-color);">
+                <div>
+                    <div style="font-weight: 600;">${stock.symbol}</div>
+                    <div style="font-size: 0.875rem; color: var(--text-muted);">Rp ${stock.close?.toLocaleString()}</div>
+                </div>
+                <span class="change-badge down">
+                    <i class="fas fa-arrow-down"></i>
+                    ${formatPercent(stock.change_pct)}
+                </span>
+            </div>
+        `).join('');
+        } else {
+            losersList.innerHTML = '<div class="empty-state">No data</div>';
+        }
+    }
+
+    async function updateStats() {
+        // Day trading
+        const dayData = await fetchAPI('/api/recommendations/day-trading');
+        document.getElementById('stat-day-trading').textContent = dayData?.total || 0;
+
+        // Swing
+        const swingData = await fetchAPI('/api/recommendations/swing');
+        document.getElementById('stat-swing').textContent = swingData?.total || 0;
+
+        // Overnight
+        const overnightData = await fetchAPI('/api/recommendations/overnight');
+        document.getElementById('stat-overnight').textContent = overnightData?.total || 0;
+    }
+
+    async function quickScreen(type) {
+        showToast(`Loading ${type} screener...`);
+        window.location.href = `/screener?type=${type}`;
+    }
+
+    function viewIndex(indexName) {
+        window.location.href = `/sectors?index=${indexName}`;
+    }
+
+    function refreshData() {
+        showToast('Refreshing data...');
+        loadDashboard();
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', loadDashboard);
+</script>
+{% endblock %}

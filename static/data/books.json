@@ -1,0 +1,191 @@
+{
+    "books": [
+        {
+            "id": "ojk-investor-pemula",
+            "title": "Buku Saku Investor Pemula",
+            "author": "Otoritas Jasa Keuangan (OJK)",
+            "description": "Panduan lengkap untuk investor pemula tentang pasar modal Indonesia dari OJK.",
+            "category": "dasar",
+            "type": "external",
+            "url": "https://sikapiuangmu.ojk.go.id/FrontEnd/CMS/Download/592",
+            "cover": "https://sikapiuangmu.ojk.go.id/FrontEnd/images/Article/imagemain_article_5e8b2c6a3b9fa.png",
+            "free": true,
+            "pages": 120,
+            "language": "id"
+        },
+        {
+            "id": "idx-pasar-modal",
+            "title": "Mengenal Pasar Modal",
+            "author": "Bursa Efek Indonesia (BEI)",
+            "description": "Pengenalan lengkap tentang mekanisme perdagangan di Bursa Efek Indonesia.",
+            "category": "dasar",
+            "type": "external",
+            "url": "https://www.idx.co.id/id/produk-dan-layanan/edukasi/",
+            "cover": "https://www.idx.co.id/Portals/0/Images/BEI-logo.png",
+            "free": true,
+            "pages": 80,
+            "language": "id"
+        },
+        {
+            "id": "ojk-analisis-saham",
+            "title": "Panduan Analisis Saham",
+            "author": "OJK & Indonesia Stock Exchange",
+            "description": "Materi edukasi tentang cara menganalisis saham untuk investor ritel.",
+            "category": "teknikal",
+            "type": "external",
+            "url": "https://www.ojk.go.id/id/kanal/pasar-modal/Pages/Silabus-Sekolah-Pasar-Modal.aspx",
+            "cover": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/OJK_Logo.svg/1200px-OJK_Logo.svg.png",
+            "free": true,
+            "pages": 150,
+            "language": "id"
+        },
+        {
+            "id": "technical-analysis-murphy",
+            "title": "Technical Analysis of the Financial Markets",
+            "author": "John J. Murphy",
+            "description": "Buku klasik tentang analisis teknikal yang mencakup semua aspek dari chart reading hingga trading systems.",
+            "category": "teknikal",
+            "type": "google",
+            "google_books_id": "5zhXEAAAQBAJ",
+            "cover": "https://books.google.com/books/content?id=5zhXEAAAQBAJ&printsec=frontcover&img=1&zoom=1",
+            "free": false,
+            "pages": 576,
+            "language": "en",
+            "isbn": "9780735200661"
+        },
+        {
+            "id": "japanese-candlestick",
+            "title": "Japanese Candlestick Charting Techniques",
+            "author": "Steve Nison",
+            "description": "Panduan lengkap tentang candlestick charting dari pakar yang memperkenalkan teknik ini ke dunia barat.",
+            "category": "teknikal",
+            "type": "google",
+            "google_books_id": "FWE3DwAAQBAJ",
+            "cover": "https://books.google.com/books/content?id=FWE3DwAAQBAJ&printsec=frontcover&img=1&zoom=1",
+            "free": false,
+            "pages": 320,
+            "language": "en",
+            "isbn": "9780735201811"
+        },
+        {
+            "id": "intelligent-investor",
+            "title": "The Intelligent Investor",
+            "author": "Benjamin Graham",
+            "description": "Buku klasik tentang value investing yang dianggap sebagai bible para investor fundamental.",
+            "category": "fundamental",
+            "type": "google",
+            "google_books_id": "lCnwrQEACAAJ",
+            "cover": "https://books.google.com/books/content?id=lCnwrQEACAAJ&printsec=frontcover&img=1&zoom=1",
+            "free": false,
+            "pages": 640,
+            "language": "en",
+            "isbn": "9780060555665"
+        },
+        {
+            "id": "trading-psychology",
+            "title": "Trading in the Zone",
+            "author": "Mark Douglas",
+            "description": "Buku tentang psikologi trading dan bagaimana menguasai mental untuk menjadi trader yang konsisten.",
+            "category": "mindset",
+            "type": "google",
+            "google_books_id": "ZiB8QgAACAAJ",
+            "cover": "https://books.google.com/books/content?id=ZiB8QgAACAAJ&printsec=frontcover&img=1&zoom=1",
+            "free": false,
+            "pages": 240,
+            "language": "en",
+            "isbn": "9780735201446"
+        },
+        {
+            "id": "market-wizards",
+            "title": "Market Wizards",
+            "author": "Jack D. Schwager",
+            "description": "Wawancara dengan para trader sukses dan rahasia strategi mereka untuk profit konsisten.",
+            "category": "mindset",
+            "type": "google",
+            "google_books_id": "WM9RDQAAQBAJ",
+            "cover": "https://books.google.com/books/content?id=WM9RDQAAQBAJ&printsec=frontcover&img=1&zoom=1",
+            "free": false,
+            "pages": 480,
+            "language": "en",
+            "isbn": "9781118273050"
+        },
+        {
+            "id": "reminiscences-stock-operator",
+            "title": "Reminiscences of a Stock Operator",
+            "author": "Edwin Lefèvre",
+            "description": "Kisah legendaris Jesse Livermore, salah satu trader terbesar sepanjang masa.",
+            "category": "mindset",
+            "type": "google",
+            "google_books_id": "VlHZ7sMRxqMC",
+            "cover": "https://books.google.com/books/content?id=VlHZ7sMRxqMC&printsec=frontcover&img=1&zoom=1",
+            "free": true,
+            "pages": 288,
+            "language": "en",
+            "isbn": "9780471770886"
+        },
+        {
+            "id": "money-management-elder",
+            "title": "Come Into My Trading Room",
+            "author": "Alexander Elder",
+            "description": "Panduan lengkap tentang money management dan sistem trading dari Dr. Alexander Elder.",
+            "category": "manajemen",
+            "type": "google",
+            "google_books_id": "pAMRDwAAQBAJ",
+            "cover": "https://books.google.com/books/content?id=pAMRDwAAQBAJ&printsec=frontcover&img=1&zoom=1",
+            "free": false,
+            "pages": 320,
+            "language": "en",
+            "isbn": "9780471225348"
+        }
+    ],
+    "categories": [
+        {
+            "id": "dasar",
+            "name": "Dasar Trading",
+            "icon": "fa-book"
+        },
+        {
+            "id": "teknikal",
+            "name": "Analisis Teknikal",
+            "icon": "fa-chart-line"
+        },
+        {
+            "id": "fundamental",
+            "name": "Analisis Fundamental",
+            "icon": "fa-building"
+        },
+        {
+            "id": "mindset",
+            "name": "Trading Psychology",
+            "icon": "fa-brain"
+        },
+        {
+            "id": "manajemen",
+            "name": "Money Management",
+            "icon": "fa-piggy-bank"
+        }
+    ],
+    "external_resources": [
+        {
+            "id": "ojk-edukasi",
+            "name": "Portal Edukasi OJK",
+            "description": "Kumpulan materi edukasi keuangan dari OJK Indonesia",
+            "url": "https://sikapiuangmu.ojk.go.id",
+            "icon": "fa-landmark"
+        },
+        {
+            "id": "idx-school",
+            "name": "Sekolah Pasar Modal IDX",
+            "description": "Program edukasi resmi dari Bursa Efek Indonesia",
+            "url": "https://www.idx.co.id/id/produk-dan-layanan/edukasi/",
+            "icon": "fa-graduation-cap"
+        },
+        {
+            "id": "investopedia",
+            "name": "Investopedia",
+            "description": "Ensiklopedia keuangan dan trading terlengkap (English)",
+            "url": "https://www.investopedia.com",
+            "icon": "fa-globe"
+        }
+    ]
+}

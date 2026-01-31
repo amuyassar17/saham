@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block title %}Edukasi - IDX Trading System{% endblock %}
+
+{% block content %}
+<style>
+    .edu-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .edu-header h1 {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .edu-header p {
+        color: var(--text-secondary);
+    }
+
+    .edu-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .edu-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .edu-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--accent-blue);
+        box-shadow: 0 10px 30px rgba(59, 130, 246, 0.2);
+    }
+
+    .edu-card-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .edu-card-icon.glossary {
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    }
+
+    .edu-card-icon.tutorial {
+        background: linear-gradient(135deg, #10b981, #059669);
+    }
+
+    .edu-card-icon.video {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+    }
+
+    .edu-card-icon.tips {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+
+    .edu-card-icon.quiz {
+        background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+    }
+
+    .edu-card h3 {
+        font-size: 1.25rem;
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+    }
+
+    .edu-card p {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        flex: 1;
+    }
+
+    .edu-card-meta {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-color);
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+
+    .learning-path {
+        background: linear-gradient(135deg, var(--bg-card), var(--bg-card-hover));
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .learning-path h2 {
+        font-size: 1.25rem;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .path-steps {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .path-step {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        background: var(--bg-input);
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-md);
+        font-size: 0.9rem;
+    }
+
+    .path-step-num {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--accent-blue);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.8rem;
+    }
+
+    .quick-start {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+    }
+
+    .quick-start-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: var(--bg-input);
+        border-radius: var(--radius-md);
+        text-decoration: none;
+        color: var(--text-primary);
+        transition: all 0.2s;
+    }
+
+    .quick-start-item:hover {
+        background: var(--bg-card-hover);
+    }
+
+    .quick-start-item i {
+        font-size: 1.25rem;
+        color: var(--accent-blue);
+    }
+</style>
+
+<div class="edu-header">
+    <h1><i class="fas fa-graduation-cap" style="color: var(--accent-blue);"></i> Pusat Edukasi</h1>
+    <p>Pelajari dasar-dasar trading saham untuk menjadi investor yang lebih baik</p>
+</div>
+
+<!-- Learning Path -->
+<div class="learning-path">
+    <h2><i class="fas fa-route"></i> Learning Path untuk Pemula</h2>
+    <div class="path-steps">
+        <div class="path-step">
+            <span class="path-step-num">1</span>
+            <span>Pelajari Istilah Dasar</span>
+        </div>
+        <div class="path-step">
+            <span class="path-step-num">2</span>
+            <span>Baca Tutorial Candlestick</span>
+        </div>
+        <div class="path-step">
+            <span class="path-step-num">3</span>
+            <span>Pahami Indikator RSI</span>
+        </div>
+        <div class="path-step">
+            <span class="path-step-num">4</span>
+            <span>Tonton Video Edukasi</span>
+        </div>
+        <div class="path-step">
+            <span class="path-step-num">5</span>
+            <span>Uji Pengetahuan dengan Quiz</span>
+        </div>
+    </div>
+</div>
+
+<!-- Education Cards -->
+<div class="edu-cards">
+    <a href="{{ url_for('education_glossary') }}" class="edu-card">
+        <div class="edu-card-icon glossary">
+            <i class="fas fa-book"></i>
+        </div>
+        <h3>Glosarium Trading</h3>
+        <p>Kamus lengkap istilah-istilah trading dari A-Z. Pelajari arti RSI, MACD, Support, Resistance, dan banyak
+            lagi.</p>
+        <div class="edu-card-meta">
+            <span><i class="fas fa-list"></i> 25+ Istilah</span>
+            <span><i class="fas fa-search"></i> Fitur Cari</span>
+        </div>
+    </a>
+
+    <a href="{{ url_for('education_tutorials') }}" class="edu-card">
+        <div class="edu-card-icon tutorial">
+            <i class="fas fa-book-open"></i>
+        </div>
+        <h3>Tutorial</h3>
+        <p>Panduan langkah demi langkah tentang analisis teknikal, fundamental, dan strategi trading.</p>
+        <div class="edu-card-meta">
+            <span><i class="fas fa-file-alt"></i> 5 Tutorial</span>
+            <span><i class="fas fa-clock"></i> 15-20 menit</span>
+        </div>
+    </a>
+
+    <a href="{{ url_for('education_videos') }}" class="edu-card">
+        <div class="edu-card-icon video">
+            <i class="fas fa-play-circle"></i>
+        </div>
+        <h3>Video Edukasi</h3>
+        <p>Kumpulan video tutorial trading dari channel-channel edukasi terbaik di Indonesia.</p>
+        <div class="edu-card-meta">
+            <span><i class="fas fa-video"></i> 8 Video</span>
+            <span><i class="fab fa-youtube"></i> YouTube</span>
+        </div>
+    </a>
+
+    <a href="{{ url_for('education_tips') }}" class="edu-card">
+        <div class="edu-card-icon tips">
+            <i class="fas fa-lightbulb"></i>
+        </div>
+        <h3>Tips Trading</h3>
+        <p>Tips dan trik trading untuk pemula. Hindari kesalahan umum dan tingkatkan profit Anda.</p>
+        <div class="edu-card-meta">
+            <span><i class="fas fa-check-circle"></i> Do's & Don'ts</span>
+            <span><i class="fas fa-exclamation-triangle"></i> Warning</span>
+        </div>
+    </a>
+
+    <a href="{{ url_for('education_quiz') }}" class="edu-card">
+        <div class="edu-card-icon quiz">
+            <i class="fas fa-question-circle"></i>
+        </div>
+        <h3>Quiz Interaktif</h3>
+        <p>Uji pengetahuan trading Anda dengan quiz interaktif. Lihat seberapa banyak yang sudah Anda pelajari!</p>
+        <div class="edu-card-meta">
+            <span><i class="fas fa-tasks"></i> 2 Quiz</span>
+            <span><i class="fas fa-trophy"></i> Skor</span>
+        </div>
+    </a>
+</div>
+
+<!-- Quick Start -->
+<div class="card">
+    <h3 style="margin-bottom: 1rem;"><i class="fas fa-bolt" style="color: var(--warning);"></i> Mulai Belajar Sekarang
+    </h3>
+    <div class="quick-start">
+        <a href="{{ url_for('education_tutorial_detail', tutorial_id='membaca-candlestick') }}"
+            class="quick-start-item">
+            <i class="fas fa-chart-bar"></i>
+            <div>
+                <div style="font-weight: 600;">Membaca Candlestick</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">15 menit baca</div>
+            </div>
+        </a>
+        <a href="{{ url_for('education_tutorial_detail', tutorial_id='indikator-rsi') }}" class="quick-start-item">
+            <i class="fas fa-gauge-high"></i>
+            <div>
+                <div style="font-weight: 600;">Memahami RSI</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">12 menit baca</div>
+            </div>
+        </a>
+        <a href="{{ url_for('education_tutorial_detail', tutorial_id='money-management') }}" class="quick-start-item">
+            <i class="fas fa-piggy-bank"></i>
+            <div>
+                <div style="font-weight: 600;">Money Management</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">18 menit baca</div>
+            </div>
+        </a>
+        <a href="{{ url_for('education_quiz') }}" class="quick-start-item">
+            <i class="fas fa-brain"></i>
+            <div>
+                <div style="font-weight: 600;">Test Pengetahuan</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Quiz interaktif</div>
+            </div>
+        </a>
+    </div>
+</div>
+{% endblock %}

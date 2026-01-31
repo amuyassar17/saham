@@ -1,0 +1,211 @@
+{
+    "terms": [
+        {
+            "id": "rsi",
+            "term": "RSI (Relative Strength Index)",
+            "definition": "Indikator momentum yang mengukur kecepatan dan perubahan pergerakan harga. RSI berkisar antara 0-100. Di atas 70 dianggap overbought (jenuh beli), di bawah 30 dianggap oversold (jenuh jual).",
+            "category": "indikator",
+            "example": "Jika RSI BBCA mencapai 75, artinya saham sedang overbought dan berpotensi koreksi."
+        },
+        {
+            "id": "macd",
+            "term": "MACD (Moving Average Convergence Divergence)",
+            "definition": "Indikator trend-following yang menunjukkan hubungan antara dua moving average. MACD terdiri dari MACD line, Signal line, dan Histogram.",
+            "category": "indikator",
+            "example": "Golden cross MACD terjadi ketika MACD line memotong Signal line dari bawah ke atas - sinyal bullish."
+        },
+        {
+            "id": "support",
+            "term": "Support",
+            "definition": "Level harga di mana demand cukup kuat untuk menghentikan penurunan harga. Seperti 'lantai' yang menahan harga agar tidak turun lebih jauh.",
+            "category": "teknikal",
+            "example": "TLKM memiliki support kuat di level 3800, setiap kali turun ke level ini selalu memantul naik."
+        },
+        {
+            "id": "resistance",
+            "term": "Resistance",
+            "definition": "Level harga di mana supply cukup kuat untuk menghentikan kenaikan harga. Seperti 'atap' yang menahan harga agar tidak naik lebih tinggi.",
+            "category": "teknikal",
+            "example": "BBRI menghadapi resistance di 5000, beberapa kali mencoba tembus tapi gagal."
+        },
+        {
+            "id": "candlestick",
+            "term": "Candlestick",
+            "definition": "Jenis chart yang menampilkan harga Open, High, Low, Close dalam satu batang. Candle hijau/putih = harga naik, candle merah/hitam = harga turun.",
+            "category": "chart",
+            "example": "Candlestick Doji menunjukkan keraguan pasar karena harga open dan close hampir sama."
+        },
+        {
+            "id": "volume",
+            "term": "Volume",
+            "definition": "Jumlah saham yang diperdagangkan dalam periode tertentu. Volume tinggi menunjukkan minat besar dari pelaku pasar.",
+            "category": "dasar",
+            "example": "Breakout dengan volume tinggi lebih valid dibanding breakout dengan volume rendah."
+        },
+        {
+            "id": "breakout",
+            "term": "Breakout",
+            "definition": "Kondisi ketika harga berhasil menembus level resistance atau support yang signifikan dengan volume tinggi.",
+            "category": "teknikal",
+            "example": "ANTM breakout resistance 2500 dengan volume 3x rata-rata - sinyal bullish kuat."
+        },
+        {
+            "id": "pullback",
+            "term": "Pullback",
+            "definition": "Penurunan sementara dalam uptrend. Biasanya trader menunggu pullback untuk entry di harga lebih murah.",
+            "category": "teknikal",
+            "example": "Setelah breakout, ASII pullback ke level resistance lama yang kini menjadi support - area entry ideal."
+        },
+        {
+            "id": "stop-loss",
+            "term": "Stop Loss",
+            "definition": "Order untuk menjual saham otomatis ketika harga turun ke level tertentu. Digunakan untuk membatasi kerugian.",
+            "category": "manajemen",
+            "example": "Entry BBCA di 9000 dengan stop loss di 8700 berarti maksimal rugi 3.3%."
+        },
+        {
+            "id": "take-profit",
+            "term": "Take Profit",
+            "definition": "Order untuk menjual saham otomatis ketika harga naik ke level target. Digunakan untuk mengamankan keuntungan.",
+            "category": "manajemen",
+            "example": "Entry di 1000 dengan take profit di 1100 berarti target profit 10%."
+        },
+        {
+            "id": "risk-reward",
+            "term": "Risk Reward Ratio",
+            "definition": "Perbandingan antara potensi kerugian dan potensi keuntungan. Minimal 1:2 artinya potensi profit 2x lebih besar dari potensi rugi.",
+            "category": "manajemen",
+            "example": "Stop loss 50 poin, take profit 100 poin = RR 1:2."
+        },
+        {
+            "id": "eps",
+            "term": "EPS (Earning Per Share)",
+            "definition": "Laba bersih perusahaan dibagi jumlah saham beredar. Menunjukkan berapa rupiah laba per lembar saham.",
+            "category": "fundamental",
+            "example": "EPS BBCA Rp 1.500 artinya setiap lembar saham menghasilkan laba Rp 1.500."
+        },
+        {
+            "id": "per",
+            "term": "PER (Price to Earning Ratio)",
+            "definition": "Rasio harga saham terhadap laba per saham. PER rendah bisa berarti saham murah (undervalued).",
+            "category": "fundamental",
+            "example": "Harga saham 10.000, EPS 500, maka PER = 20x."
+        },
+        {
+            "id": "pbv",
+            "term": "PBV (Price to Book Value)",
+            "definition": "Rasio harga saham terhadap nilai buku per saham. PBV < 1 artinya harga saham di bawah nilai bukunya.",
+            "category": "fundamental",
+            "example": "PBV 0.8 artinya saham diperdagangkan 20% di bawah nilai bukunya."
+        },
+        {
+            "id": "dividend-yield",
+            "term": "Dividend Yield",
+            "definition": "Persentase dividen tahunan terhadap harga saham. Semakin tinggi yield, semakin besar return dari dividen.",
+            "category": "fundamental",
+            "example": "Dividen Rp 400 per saham, harga saham Rp 8.000, maka yield = 5%."
+        },
+        {
+            "id": "moving-average",
+            "term": "Moving Average (MA)",
+            "definition": "Rata-rata harga dalam periode tertentu. MA50 = rata-rata 50 hari terakhir. Digunakan untuk identifikasi trend.",
+            "category": "indikator",
+            "example": "Harga di atas MA50 dan MA200 menunjukkan uptrend kuat."
+        },
+        {
+            "id": "golden-cross",
+            "term": "Golden Cross",
+            "definition": "Sinyal bullish ketika MA jangka pendek (misal MA50) memotong MA jangka panjang (misal MA200) dari bawah ke atas.",
+            "category": "indikator",
+            "example": "Golden cross MA50/MA200 pada BBRI menandai awal rally panjang."
+        },
+        {
+            "id": "death-cross",
+            "term": "Death Cross",
+            "definition": "Sinyal bearish ketika MA jangka pendek memotong MA jangka panjang dari atas ke bawah.",
+            "category": "indikator",
+            "example": "Death cross MA50/MA200 sering diikuti periode penurunan harga."
+        },
+        {
+            "id": "bollinger-bands",
+            "term": "Bollinger Bands",
+            "definition": "Indikator volatilitas yang terdiri dari 3 garis: middle band (MA20), upper band, dan lower band. Band melebar saat volatilitas tinggi.",
+            "category": "indikator",
+            "example": "Harga menyentuh lower band bisa jadi sinyal oversold."
+        },
+        {
+            "id": "obv",
+            "term": "OBV (On Balance Volume)",
+            "definition": "Indikator yang mengakumulasi volume berdasarkan arah pergerakan harga. Digunakan untuk konfirmasi trend.",
+            "category": "indikator",
+            "example": "Harga naik tapi OBV turun = divergence negatif, waspada reversal."
+        },
+        {
+            "id": "lot",
+            "term": "Lot",
+            "definition": "Satuan perdagangan saham di Indonesia. 1 lot = 100 lembar saham.",
+            "category": "dasar",
+            "example": "Beli 5 lot BBCA = beli 500 lembar saham BBCA."
+        },
+        {
+            "id": "bid-offer",
+            "term": "Bid & Offer",
+            "definition": "Bid adalah harga yang bersedia dibayar pembeli, Offer adalah harga yang diminta penjual.",
+            "category": "dasar",
+            "example": "Bid 1000, Offer 1005, spread = 5 poin."
+        },
+        {
+            "id": "gorengan",
+            "term": "Saham Gorengan",
+            "definition": "Saham dengan kapitalisasi kecil yang mudah digoreng (dimanipulasi) oleh bandar. Volatilitas sangat tinggi, risiko besar.",
+            "category": "dasar",
+            "example": "Saham third liner yang naik 25% dalam sehari tanpa alasan fundamental jelas."
+        },
+        {
+            "id": "blue-chip",
+            "term": "Blue Chip",
+            "definition": "Saham perusahaan besar dengan fundamental kuat, likuiditas tinggi, dan track record bagus. Contoh: BBCA, BBRI, TLKM.",
+            "category": "dasar",
+            "example": "Saham LQ45 umumnya termasuk kategori blue chip."
+        },
+        {
+            "id": "ara-arb",
+            "term": "ARA / ARB",
+            "definition": "ARA = Auto Rejection Atas (batas kenaikan maksimal). ARB = Auto Rejection Bawah (batas penurunan maksimal). Di BEI: 20-35% tergantung harga.",
+            "category": "dasar",
+            "example": "Saham harga 1000 bisa naik maksimal ke 1350 (ARA 35%) dalam sehari."
+        }
+    ],
+    "categories": [
+        {
+            "id": "dasar",
+            "name": "Dasar Trading",
+            "icon": "fa-book"
+        },
+        {
+            "id": "teknikal",
+            "name": "Analisis Teknikal",
+            "icon": "fa-chart-line"
+        },
+        {
+            "id": "fundamental",
+            "name": "Analisis Fundamental",
+            "icon": "fa-building"
+        },
+        {
+            "id": "indikator",
+            "name": "Indikator",
+            "icon": "fa-gauge"
+        },
+        {
+            "id": "manajemen",
+            "name": "Manajemen Risiko",
+            "icon": "fa-shield"
+        },
+        {
+            "id": "chart",
+            "name": "Chart & Pattern",
+            "icon": "fa-chart-bar"
+        }
+    ]
+}

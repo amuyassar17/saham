@@ -1,0 +1,103 @@
+{
+    "videos": [
+        {
+            "id": "candlestick-basics",
+            "title": "Belajar Candlestick untuk Pemula",
+            "description": "Panduan lengkap membaca candlestick chart dari dasar sampai menengah.",
+            "youtube_id": "8xfMGdKgfGE",
+            "category": "teknikal",
+            "duration": "15:30",
+            "channel": "Saham dari Nol"
+        },
+        {
+            "id": "analisis-teknikal-dasar",
+            "title": "Analisis Teknikal Saham untuk Pemula",
+            "description": "Pengenalan analisis teknikal: support, resistance, trend, dan indikator dasar.",
+            "youtube_id": "dlS3LqPUE1s",
+            "category": "teknikal",
+            "duration": "20:45",
+            "channel": "Ellen May"
+        },
+        {
+            "id": "fundamental-analysis",
+            "title": "Cara Analisis Fundamental Saham",
+            "description": "Belajar membaca laporan keuangan dan rasio-rasio penting untuk value investing.",
+            "youtube_id": "WWa1tLp9k",
+            "category": "fundamental",
+            "duration": "25:00",
+            "channel": "Raymond Chin"
+        },
+        {
+            "id": "rsi-indicator",
+            "title": "Cara Menggunakan RSI Indicator",
+            "description": "Tutorial lengkap menggunakan RSI untuk menentukan overbought dan oversold.",
+            "youtube_id": "rFV3H_7Jbso",
+            "category": "indikator",
+            "duration": "12:15",
+            "channel": "Saham dari Nol"
+        },
+        {
+            "id": "macd-indicator",
+            "title": "MACD Indicator Tutorial",
+            "description": "Cara membaca dan menggunakan MACD untuk trading saham.",
+            "youtube_id": "eob4wv2v--k",
+            "category": "indikator",
+            "duration": "18:20",
+            "channel": "Ellen May"
+        },
+        {
+            "id": "support-resistance",
+            "title": "Support dan Resistance Saham",
+            "description": "Cara menentukan level support dan resistance untuk entry dan exit.",
+            "youtube_id": "5qKSNF0DCVI",
+            "category": "teknikal",
+            "duration": "14:00",
+            "channel": "Felicia Putri Tjiasaka"
+        },
+        {
+            "id": "money-management",
+            "title": "Money Management Trading Saham",
+            "description": "Strategi mengatur modal dan risiko agar tidak rugi besar.",
+            "youtube_id": "xJ5LZ6Ygjbc",
+            "category": "manajemen",
+            "duration": "16:30",
+            "channel": "Raymond Chin"
+        },
+        {
+            "id": "cara-beli-saham",
+            "title": "Cara Beli Saham untuk Pemula",
+            "description": "Tutorial lengkap cara membeli saham pertama Anda melalui aplikasi sekuritas.",
+            "youtube_id": "dOrPUz1B3Kg",
+            "category": "dasar",
+            "duration": "10:00",
+            "channel": "Felicia Putri Tjiasaka"
+        }
+    ],
+    "categories": [
+        {
+            "id": "dasar",
+            "name": "Dasar Trading",
+            "icon": "fa-book"
+        },
+        {
+            "id": "teknikal",
+            "name": "Analisis Teknikal",
+            "icon": "fa-chart-line"
+        },
+        {
+            "id": "fundamental",
+            "name": "Analisis Fundamental",
+            "icon": "fa-building"
+        },
+        {
+            "id": "indikator",
+            "name": "Indikator",
+            "icon": "fa-gauge"
+        },
+        {
+            "id": "manajemen",
+            "name": "Manajemen Risiko",
+            "icon": "fa-shield"
+        }
+    ]
+}

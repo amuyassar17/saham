@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block title %}Sektor & Index - IDX Trading System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-th-large" style="color: var(--accent-purple);"></i>
+            Sektor & Index
+        </h1>
+        <p class="page-subtitle">Jelajahi saham berdasarkan sektor dan index</p>
+    </div>
+</div>
+
+<!-- Index Section -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-list-check" style="color: var(--accent-blue);"></i>
+            Index Saham
+        </h3>
+    </div>
+
+    <div class="grid grid-cols-3">
+        <div class="sector-card" onclick="loadIndex('LQ45')">
+            <div class="sector-icon" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">
+                <i class="fas fa-crown"></i>
+            </div>
+            <div class="sector-name">LQ45</div>
+            <div class="sector-count">45 saham paling likuid</div>
+        </div>
+
+        <div class="sector-card" onclick="loadIndex('IDX30')">
+            <div class="sector-icon" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9);">
+                <i class="fas fa-star"></i>
+            </div>
+            <div class="sector-name">IDX30</div>
+            <div class="sector-count">30 saham blue chip</div>
+        </div>
+
+        <div class="sector-card" onclick="loadIndex('IDXHIDIV20')">
+            <div class="sector-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                <i class="fas fa-coins"></i>
+            </div>
+            <div class="sector-name">IDX High Dividend 20</div>
+            <div class="sector-count">20 saham dividen tinggi</div>
+        </div>
+    </div>
+</div>
+
+<!-- Sectors Section -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-industry" style="color: var(--accent-gold);"></i>
+            Sektor Industri
+        </h3>
+    </div>
+
+    <div class="grid grid-cols-4" id="sectors-grid">
+        <!-- Will be populated by JavaScript -->
+    </div>
+</div>
+
+<!-- Stock List Modal/Section -->
+<div class="card" id="stock-list-section" style="display: none;">
+    <div class="card-header">
+        <h3 class="card-title" id="stock-list-title">
+            <i class="fas fa-list"></i>
+            Daftar Saham
+        </h3>
+        <button class="btn btn-secondary" onclick="closeStockList()">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Kode</th>
+                    <th>Nama</th>
+                    <th>Sektor</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="stock-list-body">
+                <!-- Will be populated by JavaScript -->
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const sectorIcons = {
+        'Keuangan': 'fa-building-columns',
+        'Energi': 'fa-bolt',
+        'Infrastruktur': 'fa-road',
+        'Konsumer': 'fa-shopping-cart',
+        'Teknologi': 'fa-microchip',
+        'Kesehatan': 'fa-heart-pulse',
+        'Properti': 'fa-building',
+        'Bahan Baku': 'fa-cubes',
+        'Perindustrian': 'fa-industry',
+        'Perdagangan': 'fa-store',
+    };
+
+    const sectorColors = [
+        'linear-gradient(135deg, #3b82f6, #1d4ed8)',
+        'linear-gradient(135deg, #f59e0b, #d97706)',
+        'linear-gradient(135deg, #10b981, #059669)',
+        'linear-gradient(135deg, #8b5cf6, #6d28d9)',
+        'linear-gradient(135deg, #06b6d4, #0891b2)',
+        'linear-gradient(135deg, #ef4444, #dc2626)',
+        'linear-gradient(135deg, #ec4899, #db2777)',
+        'linear-gradient(135deg, #84cc16, #65a30d)',
+        'linear-gradient(135deg, #f97316, #ea580c)',
+        'linear-gradient(135deg, #14b8a6, #0d9488)',
+    ];
+
+    async function loadSectors() {
+        const data = await fetchAPI('/api/sectors');
+
+        if (!data) return;
+
+        const grid = document.getElementById('sectors-grid');
+        const sectors = Object.entries(data);
+
+        grid.innerHTML = sectors.map(([code, name], index) => `
+        <div class="sector-card animate-fade-in" style="animation-delay: ${index * 0.05}s;" onclick="loadSector('${name}')">
+            <div class="sector-icon" style="background: ${sectorColors[index % sectorColors.length]};">
+                <i class="fas ${sectorIcons[name] || 'fa-chart-pie'}"></i>
+            </div>
+            <div class="sector-name">${name}</div>
+            <div class="sector-count">${code}</div>
+        </div>
+    `).join('');
+    }
+
+    async function loadIndex(indexName) {
+        const data = await fetchAPI(`/api/index/${indexName}/stocks`);
+
+        if (!data) return;
+
+        showStockList(indexName, data.stocks);
+    }
+
+    async function loadSector(sectorName) {
+        showToast(`Loading ${sectorName}...`);
+        
+        const section = document.getElementById('stock-list-section');
+        section.style.display = 'block';
+        document.getElementById('stock-list-title').innerHTML = `
+            <i class="fas fa-list"></i>
+            ${sectorName}
+        `;
+        document.getElementById('stock-list-body').innerHTML = `
+            <tr>
+                <td colspan="5" class="text-center">
+                    <div class="loading"><div class="spinner"></div></div>
+                </td>
+            </tr>
+        `;
+        
+        // Scroll to section
+        section.scrollIntoView({ behavior: 'smooth' });
+        
+        // Fetch sector data from API
+        const data = await fetchAPI(`/api/sector/${encodeURIComponent(sectorName)}/stocks`);
+        
+        if (!data || !data.stocks || data.stocks.length === 0) {
+            document.getElementById('stock-list-body').innerHTML = `
+                <tr>
+                    <td colspan="5" class="text-center text-muted">
+                        Tidak ada data untuk sektor ${sectorName}
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+        
+        showStockList(`${sectorName} (${data.total} saham)`, data.stocks);
+    }
+
+    function showStockList(title, stocks) {
+        const section = document.getElementById('stock-list-section');
+        section.style.display = 'block';
+
+        document.getElementById('stock-list-title').innerHTML = `
+        <i class="fas fa-list"></i>
+        ${title} (${stocks.length} saham)
+    `;
+
+        if (!stocks || stocks.length === 0) {
+            document.getElementById('stock-list-body').innerHTML = `
+            <tr>
+                <td colspan="5" class="text-center text-muted">Tidak ada data</td>
+            </tr>
+        `;
+            return;
+        }
+
+        // If stocks is an array of symbols only
+        if (typeof stocks[0] === 'string') {
+            document.getElementById('stock-list-body').innerHTML = stocks.map((symbol, index) => `
+            <tr class="animate-fade-in" style="animation-delay: ${index * 0.02}s;">
+                <td>${index + 1}</td>
+                <td><strong>${symbol}</strong></td>
+                <td>-</td>
+                <td>-</td>
+                <td>
+                    <a href="/stock/${symbol}" class="btn btn-primary" style="padding: 0.5rem 1rem;">
+                        <i class="fas fa-chart-line"></i>
+                        Analisis
+                    </a>
+                </td>
+            </tr>
+        `).join('');
+        } else {
+            document.getElementById('stock-list-body').innerHTML = stocks.map((stock, index) => `
+            <tr class="animate-fade-in" style="animation-delay: ${index * 0.02}s;">
+                <td>${index + 1}</td>
+                <td><strong>${stock.symbol}</strong></td>
+                <td>${stock.name || '-'}</td>
+                <td>${stock.sector || '-'}</td>
+                <td>
+                    <a href="/stock/${stock.symbol}" class="btn btn-primary" style="padding: 0.5rem 1rem;">
+                        <i class="fas fa-chart-line"></i>
+                        Analisis
+                    </a>
+                </td>
+            </tr>
+        `).join('');
+        }
+
+        // Scroll to section
+        section.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function closeStockList() {
+        document.getElementById('stock-list-section').style.display = 'none';
+    }
+
+    // Check URL params for direct index navigation
+    document.addEventListener('DOMContentLoaded', () => {
+        loadSectors();
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const indexName = urlParams.get('index');
+        if (indexName) {
+            loadIndex(indexName);
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,422 @@
+{% extends "base.html" %}
+
+{% block title %}Saham Gorengan - IDX Trading System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-fire" style="color: #f97316;"></i>
+            Saham Gorengan
+            <span
+                style="font-size: 0.65rem; padding: 0.2rem 0.5rem; background: linear-gradient(135deg, #f97316, #dc2626); border-radius: 5px; vertical-align: middle; margin-left: 0.5rem;">HIGH
+                RISK</span>
+        </h1>
+        <p class="page-subtitle">Advanced analysis untuk saham gorengan dengan deteksi pump & dump</p>
+    </div>
+    <div class="header-actions">
+        <button class="btn btn-secondary" onclick="loadUnusualActivity()"
+            style="background: rgba(139, 92, 246, 0.2); border-color: #a78bfa;">
+            <i class="fas fa-bolt"></i>
+            Unusual Activity
+        </button>
+        <button class="btn btn-secondary" onclick="refreshData()">
+            <i class="fas fa-sync-alt"></i>
+            Refresh
+        </button>
+    </div>
+</div>
+
+<!-- Phase Legend -->
+<div class="card mb-4"
+    style="background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(59, 130, 246, 0.05)); border-color: #a78bfa;">
+    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+        <i class="fas fa-chart-line" style="color: #a78bfa; font-size: 1.25rem;"></i>
+        <strong style="color: #c4b5fd;">Pump & Dump Cycle Phases</strong>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.75rem;">
+        <span
+            style="padding: 0.3rem 0.6rem; background: rgba(34, 197, 94, 0.2); border: 1px solid rgba(34, 197, 94, 0.4); border-radius: 4px;">🟢
+            Early Pump - Entry Terbaik</span>
+        <span
+            style="padding: 0.3rem 0.6rem; background: rgba(251, 191, 36, 0.2); border: 1px solid rgba(251, 191, 36, 0.4); border-radius: 4px;">🟡
+            Mid Pump - Momentum Kuat</span>
+        <span
+            style="padding: 0.3rem 0.6rem; background: rgba(249, 115, 22, 0.2); border: 1px solid rgba(249, 115, 22, 0.4); border-radius: 4px;">🟠
+            Late Pump - Hindari Entry</span>
+        <span
+            style="padding: 0.3rem 0.6rem; background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 4px;">🔴
+            Distribution/Dump - Jangan Beli</span>
+    </div>
+</div>
+
+<!-- Warning Banner -->
+<div class="card mb-4"
+    style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(220, 38, 38, 0.05)); border-color: #dc2626;">
+    <div class="flex gap-3">
+        <i class="fas fa-exclamation-triangle" style="color: #dc2626; font-size: 1.5rem;"></i>
+        <div>
+            <strong style="color: #f87171;">⚠️ PERINGATAN: Risiko Sangat Tinggi!</strong>
+            <p style="margin-top: 0.25rem; color: var(--text-secondary); font-size: 0.9rem;">
+                Saham gorengan memiliki volatilitas EKSTREM. Gunakan max 5% portfolio per posisi.
+                <strong>Stop Loss WAJIB!</strong>
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="grid grid-cols-4 mb-4" id="stats-row">
+    <div class="card text-center">
+        <div style="font-size: 2rem; font-weight: bold; color: #f97316;" id="total-stocks">-</div>
+        <div style="color: var(--text-muted);">Saham Ditemukan</div>
+    </div>
+    <div class="card text-center">
+        <div style="font-size: 2rem; font-weight: bold; color: var(--success);" id="early-pump-count">-</div>
+        <div style="color: var(--text-muted);">Early Pump 🎯</div>
+    </div>
+    <div class="card text-center">
+        <div style="font-size: 2rem; font-weight: bold; color: var(--warning);" id="mid-pump-count">-</div>
+        <div style="color: var(--text-muted);">Mid Pump ⚡</div>
+    </div>
+    <div class="card text-center">
+        <div style="font-size: 2rem; font-weight: bold; color: #dc2626;" id="avoid-count">-</div>
+        <div style="color: var(--text-muted);">Hindari ❌</div>
+    </div>
+</div>
+
+<!-- Recommendations Grid -->
+<div class="grid grid-cols-2 mb-4" id="recommendations-grid">
+    <div class="loading" style="grid-column: span 2;">
+        <div class="spinner"></div>
+    </div>
+</div>
+
+<!-- Unusual Activity Section (hidden by default) -->
+<div id="unusual-activity-section" style="display: none;">
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-bolt" style="color: #a78bfa;"></i>
+                Unusual Activity Scanner
+            </h3>
+        </div>
+        <div id="unusual-activity-content">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Table -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-table"></i>
+            Detail Saham Gorengan
+        </h3>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Saham</th>
+                    <th>Harga</th>
+                    <th>5D Change</th>
+                    <th>Volume</th>
+                    <th>Phase</th>
+                    <th>Entry Timing</th>
+                    <th>Risk</th>
+                    <th>Entry Zone</th>
+                </tr>
+            </thead>
+            <tbody id="recommendations-table">
+                <tr>
+                    <td colspan="9" class="text-center">Loading...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Tips Section -->
+<div class="grid grid-cols-3 mt-4">
+    <div class="card">
+        <h4 style="color: var(--success); margin-bottom: 0.75rem;">
+            <i class="fas fa-check-circle"></i> Entry Rules
+        </h4>
+        <ul style="color: var(--text-secondary); font-size: 0.875rem; padding-left: 1.25rem;">
+            <li>Entry HANYA di fase <strong>Early Pump</strong></li>
+            <li>Konfirmasi volume spike (&gt;3x)</li>
+            <li>Jangan kejar yang sudah naik &gt;20%</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h4 style="color: var(--warning); margin-bottom: 0.75rem;">
+            <i class="fas fa-exclamation-circle"></i> Exit Rules
+        </h4>
+        <ul style="color: var(--text-secondary); font-size: 0.875rem; padding-left: 1.25rem;">
+            <li>Take profit di +5% sampai +15%</li>
+            <li>Stop loss WAJIB di -7%</li>
+            <li>Exit saat masuk fase Distribution</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h4 style="color: var(--danger); margin-bottom: 0.75rem;">
+            <i class="fas fa-skull-crossbones"></i> RED FLAGS
+        </h4>
+        <ul style="color: var(--text-secondary); font-size: 0.875rem; padding-left: 1.25rem;">
+            <li>🚨 Late Pump + RSI &gt; 80</li>
+            <li>🚨 Volume tinggi tapi harga turun</li>
+            <li>🚨 Sudah naik &gt;40% dalam 5 hari</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function getPhaseColor(phase) {
+        const colors = {
+            'early_pump': '#22c55e',
+            'mid_pump': '#fbbf24',
+            'late_pump': '#f97316',
+            'distribution': '#dc2626',
+            'dump': '#dc2626',
+            'accumulation': '#6b7280',
+        };
+        return colors[phase] || '#6b7280';
+    }
+    
+    function getPhaseLabel(phase) {
+        const labels = {
+            'early_pump': '🟢 Early Pump',
+            'mid_pump': '🟡 Mid Pump',
+            'late_pump': '🟠 Late Pump',
+            'distribution': '🔴 Distribution',
+            'dump': '💀 Dump',
+            'accumulation': '⚪ Accumulation',
+        };
+        return labels[phase] || phase || 'N/A';
+    }
+    
+    function getTimingBadge(timing) {
+        const styles = {
+            'optimal': { bg: 'rgba(34, 197, 94, 0.2)', border: 'rgba(34, 197, 94, 0.5)', color: '#22c55e', text: '🎯 OPTIMAL' },
+            'acceptable': { bg: 'rgba(251, 191, 36, 0.2)', border: 'rgba(251, 191, 36, 0.5)', color: '#fbbf24', text: '⚡ ACCEPTABLE' },
+            'risky': { bg: 'rgba(249, 115, 22, 0.2)', border: 'rgba(249, 115, 22, 0.5)', color: '#f97316', text: '⚠️ RISKY' },
+            'avoid': { bg: 'rgba(239, 68, 68, 0.2)', border: 'rgba(239, 68, 68, 0.5)', color: '#ef4444', text: '❌ AVOID' },
+            'wait': { bg: 'rgba(107, 114, 128, 0.2)', border: 'rgba(107, 114, 128, 0.5)', color: '#9ca3af', text: '⏳ WAIT' },
+        };
+        const style = styles[timing] || styles['wait'];
+        return `<span style="font-size: 0.7rem; padding: 0.2rem 0.4rem; background: ${style.bg}; border: 1px solid ${style.border}; border-radius: 3px; color: ${style.color};">${style.text}</span>`;
+    }
+
+    async function loadRecommendations() {
+        const grid = document.getElementById('recommendations-grid');
+        const table = document.getElementById('recommendations-table');
+
+        grid.innerHTML = '<div class="loading" style="grid-column: span 2;"><div class="spinner"></div></div>';
+
+        const data = await fetchAPI('/api/screener/gorengan');
+
+        if (!data || !data.stocks || data.stocks.length === 0) {
+            grid.innerHTML = `
+            <div class="empty-state" style="grid-column: span 2;">
+                <i class="fas fa-fire-flame-curved"></i>
+                <h3>Tidak Ada Saham Gorengan</h3>
+                <p>Tidak ada saham yang memenuhi kriteria gorengan saat ini.</p>
+            </div>`;
+            table.innerHTML = '<tr><td colspan="9" class="text-center text-muted">Tidak ada data</td></tr>';
+            return;
+        }
+
+        const stocks = data.stocks;
+        
+        // Update stats
+        document.getElementById('total-stocks').textContent = stocks.length;
+        
+        let earlyPump = 0, midPump = 0, avoid = 0;
+        stocks.forEach(s => {
+            const phase = s.advanced_analysis?.pump_phase;
+            if (phase === 'early_pump') earlyPump++;
+            else if (phase === 'mid_pump') midPump++;
+            else if (['late_pump', 'distribution', 'dump'].includes(phase)) avoid++;
+        });
+        document.getElementById('early-pump-count').textContent = earlyPump;
+        document.getElementById('mid-pump-count').textContent = midPump;
+        document.getElementById('avoid-count').textContent = avoid;
+
+        // Render cards
+        grid.innerHTML = stocks.slice(0, 6).map((rec, index) => {
+            const adv = rec.advanced_analysis || {};
+            const entry = rec.entry_recommendation || {};
+            const phaseColor = getPhaseColor(adv.pump_phase);
+            
+            return `
+            <div class="card animate-fade-in" style="animation-delay: ${index * 0.1}s; position: relative; overflow: hidden; border-color: ${phaseColor};">
+                <div style="position: absolute; top: 0; right: 0; width: 80px; height: 80px; background: linear-gradient(135deg, ${phaseColor}, transparent); opacity: 0.2;"></div>
+                
+                <div class="flex flex-between items-center mb-2">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="font-size: 0.75rem; padding: 0.25rem 0.5rem; background: var(--bg-input); border-radius: var(--radius-sm);">#${index + 1}</span>
+                        <span style="font-size: 0.65rem; padding: 0.15rem 0.4rem; background: ${phaseColor}; border-radius: 3px;">${getPhaseLabel(adv.pump_phase).replace(/[^\w\s]/g, '')}</span>
+                    </div>
+                    ${getTimingBadge(adv.entry_timing)}
+                </div>
+                
+                <h2 style="font-size: 1.75rem; margin-bottom: 0.5rem;">${rec.symbol}</h2>
+                
+                <div style="display: flex; gap: 1rem; margin-bottom: 0.75rem; font-size: 0.9rem;">
+                    <div>
+                        <div style="font-size: 0.7rem; color: var(--text-muted);">Harga</div>
+                        <div style="color: var(--accent-blue); font-weight: 600;">Rp ${rec.price?.toLocaleString() || '-'}</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.7rem; color: var(--text-muted);">5D Change</div>
+                        <div style="color: ${rec.momentum_5d >= 0 ? 'var(--success)' : 'var(--danger)'}; font-weight: 600;">
+                            ${rec.momentum_5d >= 0 ? '+' : ''}${rec.momentum_5d?.toFixed(1) || 0}%
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.7rem; color: var(--text-muted);">Volume</div>
+                        <div style="color: #f97316; font-weight: 600;">${rec.volume_ratio?.toFixed(1) || 0}x</div>
+                    </div>
+                </div>
+                
+                <!-- Risk & Gorengan Score -->
+                <div style="display: flex; gap: 0.5rem; margin-bottom: 0.75rem;">
+                    <div style="flex: 1; padding: 0.4rem; background: var(--bg-input); border-radius: 4px; text-align: center;">
+                        <div style="font-size: 0.65rem; color: var(--text-muted);">Risk Score</div>
+                        <div style="font-size: 1rem; font-weight: bold; color: ${adv.risk_score >= 60 ? '#ef4444' : adv.risk_score >= 40 ? '#f97316' : '#22c55e'};">${adv.risk_score || '-'}</div>
+                    </div>
+                    <div style="flex: 1; padding: 0.4rem; background: var(--bg-input); border-radius: 4px; text-align: center;">
+                        <div style="font-size: 0.65rem; color: var(--text-muted);">Gorengan Score</div>
+                        <div style="font-size: 1rem; font-weight: bold; color: #f97316;">${adv.gorengan_score || '-'}</div>
+                    </div>
+                </div>
+                
+                <!-- Entry Zone -->
+                ${entry.valid ? `
+                <div style="padding: 0.5rem; background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); border-radius: 4px; margin-bottom: 0.5rem;">
+                    <div style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.25rem;">Entry Zone</div>
+                    <div style="font-size: 0.85rem;">
+                        <span style="color: var(--success);">Rp ${entry.entry_zone?.low?.toLocaleString()}</span> - 
+                        <span style="color: var(--success);">Rp ${entry.entry_zone?.high?.toLocaleString()}</span>
+                    </div>
+                    <div style="font-size: 0.7rem; margin-top: 0.25rem;">
+                        SL: <span style="color: var(--danger);">Rp ${entry.stop_loss?.toLocaleString()}</span> | 
+                        TP: <span style="color: var(--success);">Rp ${entry.take_profit?.tp1?.toLocaleString()}</span>
+                    </div>
+                </div>
+                ` : ''}
+                
+                <!-- Signals -->
+                ${adv.signals?.length > 0 ? `
+                <div style="display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.5rem;">
+                    ${adv.signals.slice(0, 2).map(sig => `
+                        <span style="font-size: 0.65rem; padding: 0.15rem 0.4rem; background: rgba(249, 115, 22, 0.2); border-radius: 3px; color: #fb923c;">${sig}</span>
+                    `).join('')}
+                </div>
+                ` : ''}
+                
+                <!-- Warnings -->
+                ${adv.warnings?.length > 0 ? `
+                <div style="font-size: 0.7rem; color: #fca5a5; margin-bottom: 0.5rem;">
+                    ${adv.warnings[0]}
+                </div>
+                ` : ''}
+                
+                <a href="/stock/${rec.symbol}" class="btn btn-primary" style="width: 100%; background: linear-gradient(135deg, ${phaseColor}, ${phaseColor}dd); border: none; font-size: 0.85rem;">
+                    <i class="fas fa-chart-line"></i> Analyze
+                </a>
+            </div>
+        `}).join('');
+
+        // Render table
+        table.innerHTML = stocks.map((rec, index) => {
+            const adv = rec.advanced_analysis || {};
+            const entry = rec.entry_recommendation || {};
+            
+            return `
+            <tr>
+                <td><span style="padding: 0.2rem 0.4rem; background: var(--bg-input); border-radius: 3px;">#${index + 1}</span></td>
+                <td><strong>${rec.symbol}</strong></td>
+                <td class="font-mono">Rp ${rec.price?.toLocaleString() || '-'}</td>
+                <td style="color: ${rec.momentum_5d >= 0 ? 'var(--success)' : 'var(--danger)'}; font-weight: 600;">
+                    ${rec.momentum_5d >= 0 ? '+' : ''}${rec.momentum_5d?.toFixed(1) || 0}%
+                </td>
+                <td><span style="color: #f97316; font-weight: 600;">${rec.volume_ratio?.toFixed(1) || 0}x</span></td>
+                <td>
+                    <span style="font-size: 0.7rem; padding: 0.15rem 0.35rem; background: ${getPhaseColor(adv.pump_phase)}22; border: 1px solid ${getPhaseColor(adv.pump_phase)}66; border-radius: 3px; color: ${getPhaseColor(adv.pump_phase)};">
+                        ${getPhaseLabel(adv.pump_phase)}
+                    </span>
+                </td>
+                <td>${getTimingBadge(adv.entry_timing)}</td>
+                <td>
+                    <span style="font-size: 0.75rem; padding: 0.15rem 0.35rem; background: ${adv.risk_score >= 60 ? '#dc2626' : adv.risk_score >= 40 ? '#f97316' : '#22c55e'}; border-radius: 3px;">
+                        ${adv.risk_level || '-'}
+                    </span>
+                </td>
+                <td style="font-size: 0.8rem;">
+                    ${entry.valid ? `Rp ${entry.entry_zone?.low?.toLocaleString()} - ${entry.entry_zone?.high?.toLocaleString()}` : '-'}
+                </td>
+            </tr>
+        `}).join('');
+    }
+
+    async function loadUnusualActivity() {
+        const section = document.getElementById('unusual-activity-section');
+        const content = document.getElementById('unusual-activity-content');
+        
+        section.style.display = 'block';
+        content.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+        
+        const data = await fetchAPI('/api/gorengan/unusual-activity');
+        
+        if (!data || !data.stocks || data.stocks.length === 0) {
+            content.innerHTML = '<p class="text-center text-muted">Tidak ada aktivitas tidak biasa terdeteksi</p>';
+            return;
+        }
+        
+        content.innerHTML = `
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+                ${data.stocks.slice(0, 9).map(stock => `
+                    <div style="padding: 1rem; background: var(--bg-input); border-radius: var(--radius-md); border-left: 3px solid #a78bfa;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <strong style="font-size: 1.1rem;">${stock.symbol}</strong>
+                            <span style="font-size: 0.75rem; padding: 0.2rem 0.4rem; background: rgba(139, 92, 246, 0.2); border-radius: 3px; color: #a78bfa;">Score: ${stock.unusual_score}</span>
+                        </div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+                            Rp ${stock.price?.toLocaleString()}
+                        </div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">
+                            ${stock.signals?.slice(0, 2).join(' • ') || '-'}
+                        </div>
+                        <div style="font-size: 0.7rem; color: #a78bfa; margin-top: 0.5rem;">
+                            ${stock.recommendation}
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+        
+        // Scroll to section
+        section.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function refreshData() {
+        showToast('Refreshing data...');
+        loadRecommendations();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadRecommendations();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,552 @@
+{% extends "base.html" %}
+
+{% block title %}Broker Activity - IDX Trading System{% endblock %}
+
+{% block content %}
+<style>
+    .broker-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .stock-list {
+        max-height: 600px;
+        overflow-y: auto;
+    }
+
+    .stock-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--border-color);
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .stock-item:hover {
+        background: var(--bg-card-hover);
+    }
+
+    .stock-item.active {
+        background: rgba(59, 130, 246, 0.1);
+        border-left: 3px solid var(--accent-blue);
+    }
+
+    .stock-symbol {
+        font-weight: 700;
+        font-size: 1rem;
+        color: var(--text-primary);
+    }
+
+    .phase-badge {
+        padding: 0.2rem 0.5rem;
+        border-radius: 3px;
+        font-size: 0.65rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .phase-badge.accumulation {
+        background: rgba(16, 185, 129, 0.2);
+        color: #10b981;
+    }
+
+    .phase-badge.distribution {
+        background: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+    }
+
+    .phase-badge.mixed {
+        background: rgba(107, 114, 128, 0.2);
+        color: #9ca3af;
+    }
+
+    .net-lot {
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .net-lot.positive {
+        color: #10b981;
+    }
+
+    .net-lot.negative {
+        color: #ef4444;
+    }
+
+    .active-days {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+
+    /* Calendar Heatmap */
+    .calendar-container {
+        margin-top: 1rem;
+    }
+
+    .calendar-month {
+        margin-bottom: 1.5rem;
+    }
+
+    .calendar-month-title {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        color: var(--text-primary);
+    }
+
+    .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 3px;
+    }
+
+    .calendar-header {
+        text-align: center;
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        padding: 0.25rem 0;
+    }
+
+    .calendar-day {
+        aspect-ratio: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+    }
+
+    .calendar-day:hover {
+        transform: scale(1.1);
+        z-index: 10;
+    }
+
+    .calendar-day.empty {
+        background: transparent;
+    }
+
+    .calendar-day.buy {
+        background: rgba(16, 185, 129, var(--intensity));
+    }
+
+    .calendar-day.sell {
+        background: rgba(239, 68, 68, var(--intensity));
+    }
+
+    .day-number {
+        font-weight: 500;
+    }
+
+    .day-lot {
+        font-size: 0.6rem;
+        font-weight: 600;
+    }
+
+    .summary-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        font-size: 0.8rem;
+    }
+
+    .stat-item {
+        text-align: center;
+        padding: 0.5rem;
+        background: var(--bg-input);
+        border-radius: var(--radius-sm);
+    }
+
+    .stat-label {
+        color: var(--text-muted);
+        font-size: 0.7rem;
+    }
+
+    .stat-value {
+        font-weight: 700;
+        font-size: 1rem;
+    }
+
+    .list-header {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem 1rem;
+        background: var(--bg-input);
+        border-radius: var(--radius-md) var(--radius-md) 0 0;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+    }
+
+    .filter-tabs {
+        display: flex;
+        gap: 0.25rem;
+        margin-bottom: 1rem;
+    }
+
+    .filter-tab {
+        padding: 0.5rem 1rem;
+        border: none;
+        background: var(--bg-input);
+        color: var(--text-secondary);
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        font-size: 0.8rem;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+
+    .filter-tab.active {
+        background: var(--accent-blue);
+        color: white;
+    }
+
+    .filter-tab.accum.active {
+        background: #10b981;
+    }
+
+    .filter-tab.dist.active {
+        background: #ef4444;
+    }
+</style>
+
+<div class="broker-header">
+    <div>
+        <h1 style="font-size: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fas fa-exchange-alt" style="color: var(--accent-blue);"></i>
+            Broker Activity
+        </h1>
+        <p style="color: var(--text-secondary); font-size: 0.875rem;">
+            Simulasi aktivitas broker dari analisis volume & price action
+        </p>
+    </div>
+    <button class="btn btn-secondary" onclick="refreshData()">
+        <i class="fas fa-sync-alt"></i> Refresh
+    </button>
+</div>
+
+<!-- Summary Stats -->
+<div class="card mb-4">
+    <div class="summary-stats" id="summary-stats">
+        <div class="stat-item">
+            <div class="stat-label">Total Saham</div>
+            <div class="stat-value" id="stat-total">-</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">Accumulation</div>
+            <div class="stat-value" style="color: #10b981;" id="stat-accum">-</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">Distribution</div>
+            <div class="stat-value" style="color: #ef4444;" id="stat-dist">-</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">Mixed</div>
+            <div class="stat-value" style="color: #9ca3af;" id="stat-mixed">-</div>
+        </div>
+    </div>
+</div>
+
+<div class="grid" style="grid-template-columns: 1fr 1.5fr; gap: 1.5rem;">
+    <!-- Stock List -->
+    <div class="card">
+        <h3 style="margin-bottom: 1rem; font-size: 1rem;">
+            <i class="fas fa-list"></i> Symbol List
+        </h3>
+
+        <div class="filter-tabs">
+            <button class="filter-tab active" onclick="filterStocks('all')">All</button>
+            <button class="filter-tab accum" onclick="filterStocks('accumulation')">Accum</button>
+            <button class="filter-tab dist" onclick="filterStocks('distribution')">Dist</button>
+            <button class="filter-tab" onclick="filterStocks('mixed')">Mixed</button>
+        </div>
+
+        <div class="list-header">
+            <span>Saham</span>
+            <span>Net Lot (20D)</span>
+        </div>
+
+        <div class="stock-list" id="stock-list">
+            <div class="empty-state" style="padding: 2rem;">
+                <i class="fas fa-spinner fa-spin"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calendar Heatmap -->
+    <div class="card">
+        <h3 style="margin-bottom: 1rem; font-size: 1rem;">
+            <i class="fas fa-calendar-alt"></i> Activity Calendar
+            <span id="selected-symbol" style="color: var(--accent-blue); font-weight: 700; margin-left: 0.5rem;"></span>
+        </h3>
+
+        <div id="calendar-container">
+            <div class="empty-state" style="padding: 3rem;">
+                <i class="fas fa-hand-pointer" style="font-size: 2rem; opacity: 0.3;"></i>
+                <p>Pilih saham dari daftar untuk melihat kalender aktivitas</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let allStocks = [];
+    let currentFilter = 'all';
+    let selectedSymbol = null;
+    let currentCalendarData = [];
+    let currentStockData = null;
+    let currentMonthIndex = 0; // 0 = latest month
+    let availableMonths = [];
+
+    async function loadBrokerActivity() {
+        const listEl = document.getElementById('stock-list');
+        listEl.innerHTML = '<div class="empty-state" style="padding: 2rem;"><i class="fas fa-spinner fa-spin"></i> Memuat data...</div>';
+
+        try {
+            const res = await fetch('/api/broker-activity', { credentials: 'include' });
+            const data = await res.json();
+
+            // Update stats
+            document.getElementById('stat-total').textContent = data.total_analyzed;
+            document.getElementById('stat-accum').textContent = data.accumulation_count;
+            document.getElementById('stat-dist').textContent = data.distribution_count;
+            document.getElementById('stat-mixed').textContent = data.mixed_count;
+
+            allStocks = data.stocks;
+            renderStockList(allStocks);
+
+            // Auto-select first stock
+            if (allStocks.length > 0) {
+                selectStock(allStocks[0].symbol);
+            }
+
+        } catch (error) {
+            listEl.innerHTML = '<div class="empty-state" style="color: var(--danger);"><i class="fas fa-exclamation-triangle"></i> Error loading data</div>';
+        }
+    }
+
+    function renderStockList(stocks) {
+        const listEl = document.getElementById('stock-list');
+
+        if (stocks.length === 0) {
+            listEl.innerHTML = '<div class="empty-state">Tidak ada data</div>';
+            return;
+        }
+
+        listEl.innerHTML = stocks.map(s => `
+            <div class="stock-item ${selectedSymbol === s.symbol ? 'active' : ''}" onclick="selectStock('${s.symbol}')">
+                <div>
+                    <div class="stock-symbol">${s.symbol}</div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem;">
+                        <span class="phase-badge ${s.phase}">${s.phase}</span>
+                        <span class="active-days">Active: ${s.active_days}D (${s.buy_days}B/${s.sell_days}S)</span>
+                    </div>
+                </div>
+                <div class="net-lot ${s.net_lot >= 0 ? 'positive' : 'negative'}">
+                    ${s.net_lot >= 0 ? '+' : ''}${formatNumber(s.net_lot)} lot
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function filterStocks(filter) {
+        currentFilter = filter;
+
+        // Update tabs
+        document.querySelectorAll('.filter-tab').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        event.target.classList.add('active');
+
+        // Filter stocks
+        let filtered = allStocks;
+        if (filter !== 'all') {
+            filtered = allStocks.filter(s => s.phase === filter);
+        }
+
+        renderStockList(filtered);
+    }
+
+    async function selectStock(symbol) {
+        selectedSymbol = symbol;
+        document.getElementById('selected-symbol').textContent = symbol;
+
+        // Update active state in list
+        document.querySelectorAll('.stock-item').forEach(item => {
+            item.classList.remove('active');
+            if (item.querySelector('.stock-symbol').textContent === symbol) {
+                item.classList.add('active');
+            }
+        });
+
+        // Load calendar
+        const container = document.getElementById('calendar-container');
+        container.innerHTML = '<div class="empty-state"><i class="fas fa-spinner fa-spin"></i></div>';
+
+        try {
+            const res = await fetch(`/api/broker-activity/${symbol}`, { credentials: 'include' });
+            const data = await res.json();
+
+            currentCalendarData = data.calendar || [];
+            currentStockData = data;
+            currentMonthIndex = 0;
+
+            // Organize months
+            organizeMonths();
+            renderCalendar();
+
+        } catch (error) {
+            container.innerHTML = '<div class="empty-state" style="color: var(--danger);">Error loading calendar</div>';
+        }
+    }
+
+    function organizeMonths() {
+        const months = {};
+        currentCalendarData.forEach(d => {
+            const date = new Date(d.date);
+            const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+            if (!months[monthKey]) months[monthKey] = [];
+            months[monthKey].push({ ...d, dateObj: date });
+        });
+
+        availableMonths = Object.keys(months).sort().reverse().map(key => ({
+            key,
+            data: months[key]
+        }));
+    }
+
+    function changeMonth(direction) {
+        currentMonthIndex += direction;
+        if (currentMonthIndex < 0) currentMonthIndex = 0;
+        if (currentMonthIndex >= availableMonths.length) currentMonthIndex = availableMonths.length - 1;
+        renderCalendar();
+    }
+
+    function renderCalendar() {
+        const container = document.getElementById('calendar-container');
+
+        if (!currentCalendarData || currentCalendarData.length === 0 || availableMonths.length === 0) {
+            container.innerHTML = '<div class="empty-state">Tidak ada data kalender</div>';
+            return;
+        }
+
+        const currentMonth = availableMonths[currentMonthIndex];
+        const monthKey = currentMonth.key;
+        const monthData = currentMonth.data;
+        const firstDate = new Date(monthKey + '-01');
+        const monthName = firstDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+
+        // Calculate month stats
+        let monthBuy = 0, monthSell = 0;
+        monthData.forEach(d => {
+            if (d.type === 'buy') monthBuy += Math.abs(d.net_lot);
+            else monthSell += Math.abs(d.net_lot);
+        });
+        const monthNet = monthBuy - monthSell;
+
+        let html = `
+            <div class="summary-stats" style="margin-bottom: 1rem;">
+                <div class="stat-item">
+                    <div class="stat-label">Net Lot (Total)</div>
+                    <div class="stat-value" style="color: ${currentStockData.net_lot >= 0 ? '#10b981' : '#ef4444'};">
+                        ${currentStockData.net_lot >= 0 ? '+' : ''}${formatNumber(currentStockData.net_lot)}
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Total Buy</div>
+                    <div class="stat-value" style="color: #10b981;">${formatNumber(currentStockData.buy_est)}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Total Sell</div>
+                    <div class="stat-value" style="color: #ef4444;">${formatNumber(currentStockData.sell_est)}</div>
+                </div>
+            </div>
+            
+            <!-- Month Navigation -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <button onclick="changeMonth(1)" style="padding: 0.5rem 1rem; border: 1px solid var(--border-color); background: var(--bg-input); color: var(--text-secondary); border-radius: var(--radius-md); cursor: pointer;" ${currentMonthIndex >= availableMonths.length - 1 ? 'disabled style="opacity: 0.5;"' : ''}>
+                    <i class="fas fa-chevron-left"></i> Prev
+                </button>
+                <span style="font-weight: 600; font-size: 1rem;">${monthName}</span>
+                <button onclick="changeMonth(-1)" style="padding: 0.5rem 1rem; border: 1px solid var(--border-color); background: var(--bg-input); color: var(--text-secondary); border-radius: var(--radius-md); cursor: pointer;" ${currentMonthIndex <= 0 ? 'disabled style="opacity: 0.5;"' : ''}>
+                    Next <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+            
+            <!-- Month Summary -->
+            <div style="display: flex; gap: 1rem; margin-bottom: 0.75rem; font-size: 0.8rem;">
+                <span style="color: #10b981;">🟢 Buy: ${formatNumber(monthBuy)}</span>
+                <span style="color: #ef4444;">🔴 Sell: ${formatNumber(monthSell)}</span>
+                <span style="color: ${monthNet >= 0 ? '#10b981' : '#ef4444'}; font-weight: 600;">Net: ${monthNet >= 0 ? '+' : ''}${formatNumber(monthNet)}</span>
+            </div>
+            
+            <div class="calendar-month">
+                <div class="calendar-grid">
+                    <div class="calendar-header">Min</div>
+                    <div class="calendar-header">Sen</div>
+                    <div class="calendar-header">Sel</div>
+                    <div class="calendar-header">Rab</div>
+                    <div class="calendar-header">Kam</div>
+                    <div class="calendar-header">Jum</div>
+                    <div class="calendar-header">Sab</div>
+        `;
+
+        // Get first day of month
+        const firstDayOfWeek = firstDate.getDay();
+
+        // Add empty cells
+        for (let i = 0; i < firstDayOfWeek; i++) {
+            html += '<div class="calendar-day empty"></div>';
+        }
+
+        // Get days in month
+        const daysInMonth = new Date(firstDate.getFullYear(), firstDate.getMonth() + 1, 0).getDate();
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            const dateStr = `${monthKey}-${String(day).padStart(2, '0')}`;
+            const dayData = monthData.find(d => d.date === dateStr);
+
+            if (dayData) {
+                const intensity = Math.min(1, dayData.intensity / 100);
+                const lotDisplay = dayData.net_lot !== 0 ? formatNumber(Math.abs(dayData.net_lot)) : '';
+                html += `
+                    <div class="calendar-day ${dayData.type}" style="--intensity: ${intensity};" title="${dateStr}: ${dayData.type} ${formatNumber(dayData.net_lot)} lot">
+                        <span class="day-number">${day}</span>
+                        ${lotDisplay ? `<span class="day-lot">${lotDisplay}</span>` : ''}
+                    </div>
+                `;
+            } else {
+                html += `<div class="calendar-day empty"><span class="day-number" style="color: var(--text-muted);">${day}</span></div>`;
+            }
+        }
+
+        html += '</div></div>';
+
+        container.innerHTML = html;
+    }
+
+    function formatNumber(num) {
+        if (!num && num !== 0) return '-';
+        if (Math.abs(num) >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+        if (Math.abs(num) >= 1000) return (num / 1000).toFixed(1) + 'K';
+        return Math.round(num).toLocaleString('id-ID');
+    }
+
+    function refreshData() {
+        loadBrokerActivity();
+    }
+
+    document.addEventListener('DOMContentLoaded', loadBrokerActivity);
+</script>
+{% endblock %}

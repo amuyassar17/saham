@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}Swing Trading - IDX Trading System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-chart-line" style="color: var(--accent-cyan);"></i>
+            Swing Trading
+        </h1>
+        <p class="page-subtitle">Rekomendasi saham untuk holding 3-10 hari</p>
+    </div>
+    <div class="header-actions">
+        <button class="btn btn-secondary" onclick="refreshData()">
+            <i class="fas fa-sync-alt"></i>
+            Refresh
+        </button>
+    </div>
+</div>
+
+<!-- Info Banner -->
+<div class="card mb-4"
+    style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(59, 130, 246, 0.1)); border-color: var(--accent-cyan);">
+    <div class="flex gap-3">
+        <i class="fas fa-info-circle" style="color: var(--accent-cyan); font-size: 1.5rem;"></i>
+        <div>
+            <strong>Strategi Swing Trading</strong>
+            <p style="margin-top: 0.25rem; color: var(--text-secondary);">
+                Holding Period: <strong>3-10 hari</strong> | Stop Loss: 5% | Take Profit: 10%<br>
+                Fokus pada saham uptrend dengan pullback ke support (SMA 20/50)
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Recommendations -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-star" style="color: var(--accent-gold);"></i>
+            Top 5 Swing Trading Picks
+        </h3>
+    </div>
+
+    <div id="recommendations-container">
+        <div class="loading">
+            <div class="spinner"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Criteria Explanation -->
+<div class="grid grid-cols-2">
+    <div class="card">
+        <h4 style="margin-bottom: 1rem;">
+            <i class="fas fa-check" style="color: var(--success);"></i>
+            Kriteria Entry
+        </h4>
+        <ul style="color: var(--text-secondary); line-height: 2;">
+            <li><strong>Uptrend:</strong> SMA 50 > SMA 200 (Golden Cross)</li>
+            <li><strong>Pullback:</strong> Harga mendekati SMA 20 atau SMA 50</li>
+            <li><strong>RSI:</strong> 30-50 dan mulai naik</li>
+            <li><strong>MACD:</strong> Histogram positive atau turning</li>
+            <li><strong>Volume:</strong> Di atas rata-rata saat bounce</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h4 style="margin-bottom: 1rem;">
+            <i class="fas fa-sign-out-alt" style="color: var(--warning);"></i>
+            Kriteria Exit
+        </h4>
+        <ul style="color: var(--text-secondary); line-height: 2;">
+            <li><strong>Take Profit:</strong> Target 10% atau resistance kuat</li>
+            <li><strong>Stop Loss:</strong> -5% atau break support</li>
+            <li><strong>Trailing Stop:</strong> Move SL ke entry saat +5%</li>
+            <li><strong>Time Stop:</strong> Jika tidak bergerak 5 hari, review</li>
+            <li><strong>Trend Break:</strong> Jika SMA 50 cross down SMA 200</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    async function loadRecommendations() {
+        const container = document.getElementById('recommendations-container');
+        container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+        const data = await fetchAPI('/api/recommendations/swing');
+
+        if (!data || !data.recommendations || data.recommendations.length === 0) {
+            container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-search"></i>
+                <h3>Tidak Ada Sinyal Swing Trading</h3>
+                <p>Belum ada saham yang memenuhi kriteria saat ini.</p>
+            </div>
+        `;
+            return;
+        }
+
+        container.innerHTML = data.recommendations.map((rec, index) => `
+        <div class="recommendation-card animate-fade-in" style="animation-delay: ${index * 0.1}s;">
+            <div class="recommendation-header">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span style="font-size: 0.75rem; padding: 0.25rem 0.5rem; background: var(--bg-input); border-radius: var(--radius-sm);">#${index + 1}</span>
+                        <span class="recommendation-symbol">${rec.symbol}</span>
+                        ${rec.vwap ? `
+                        <span style="font-size: 0.65rem; padding: 0.15rem 0.35rem; background: ${rec.vwap.price_vs_vwap === 'above' ? 'rgba(34, 197, 94, 0.2)' : 'rgba(239, 68, 68, 0.2)'}; border: 1px solid ${rec.vwap.price_vs_vwap === 'above' ? 'rgba(34, 197, 94, 0.5)' : 'rgba(239, 68, 68, 0.5)'}; border-radius: 3px; color: ${rec.vwap.price_vs_vwap === 'above' ? '#22c55e' : '#ef4444'};">
+                            ${rec.vwap.price_vs_vwap === 'above' ? '↑' : '↓'} VWAP
+                        </span>
+                        ` : ''}
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                        Harga: <span class="font-mono">Rp ${rec.current_price?.toLocaleString() || '-'}</span>
+                        | RSI: ${rec.rsi ? rec.rsi.toFixed(1) : 'N/A'}
+                        ${rec.in_uptrend ? '<span class="indicator-badge bullish" style="margin-left: 0.5rem;">Uptrend</span>' : ''}
+                        ${rec.at_support ? '<span class="indicator-badge bullish" style="margin-left: 0.5rem;">At Support</span>' : ''}
+                    </div>
+                </div>
+                <span class="recommendation-badge ${rec.signal_type.toLowerCase()}">${rec.signal_type}</span>
+            </div>
+            
+            <div class="recommendation-prices">
+                <div class="price-item">
+                    <div class="price-label">Entry Price</div>
+                    <div class="price-value entry font-mono">Rp ${rec.entry_price?.toLocaleString() || '-'}</div>
+                </div>
+                <div class="price-item">
+                    <div class="price-label">Take Profit (+${rec.tp_pct || 10}%)</div>
+                    <div class="price-value tp font-mono">Rp ${rec.take_profit?.toLocaleString() || '-'}</div>
+                </div>
+                <div class="price-item">
+                    <div class="price-label">Stop Loss (-${rec.sl_pct || 5}%)</div>
+                    <div class="price-value sl font-mono">Rp ${rec.stop_loss?.toLocaleString() || '-'}</div>
+                </div>
+            </div>
+            
+            <!-- Trailing Stop Section -->
+            ${rec.trailing_stop_enabled ? `
+            <div style="margin-top: 0.75rem; padding: 0.5rem; background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.3); border-radius: var(--radius-sm);">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-arrow-trend-up" style="color: #a78bfa; font-size: 0.75rem;"></i>
+                    <span style="font-size: 0.75rem; font-weight: 600; color: #a78bfa;">Trailing Stop</span>
+                    <span style="font-size: 0.7rem; color: var(--text-secondary);">
+                        Aktif di <strong>+${rec.trailing_activation_pct}%</strong>, trail ${rec.trailing_trail_pct}%
+                    </span>
+                </div>
+            </div>
+            ` : ''}
+            
+            <div class="flex flex-between items-center mt-3">
+                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                    ${(rec.indicators_used || []).slice(0, 4).map(ind => `
+                        <span class="indicator-badge bullish">${ind.split('(')[0].trim()}</span>
+                    `).join('')}
+                </div>
+                
+                <div class="flex items-center gap-3">
+                    <div>
+                        <span style="font-size: 0.75rem; color: var(--text-muted);">Strength</span>
+                        <div class="flex items-center gap-2">
+                            <div class="strength-bar" style="width: 80px;">
+                                <div class="strength-fill ${rec.strength >= 70 ? 'high' : rec.strength >= 50 ? 'medium' : 'low'}" 
+                                     style="width: ${rec.strength}%;"></div>
+                            </div>
+                            <span class="font-bold">${rec.strength}%</span>
+                        </div>
+                    </div>
+                    
+                    <a href="/stock/${rec.symbol}" class="btn btn-primary">
+                        <i class="fas fa-chart-line"></i>
+                        Detail
+                    </a>
+                </div>
+            </div>
+            
+            ${rec.notes ? `<p style="margin-top: 1rem; padding: 0.75rem; background: var(--bg-input); border-radius: var(--radius-md); font-size: 0.875rem; color: var(--text-secondary);">${rec.notes}</p>` : ''}
+        </div>
+    `).join('');
+    }
+
+    function refreshData() {
+        showToast('Refreshing data...');
+        loadRecommendations();
+    }
+
+    document.addEventListener('DOMContentLoaded', loadRecommendations);
+</script>
+{% endblock %}

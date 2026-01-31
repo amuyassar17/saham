@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+
+{% block title %}Overnight Trading - IDX Trading System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-moon" style="color: var(--accent-purple);"></i>
+            Overnight Trading
+        </h1>
+        <p class="page-subtitle">Beli sore hari, jual pagi hari berikutnya</p>
+    </div>
+    <div class="header-actions">
+        <button class="btn btn-secondary" onclick="refreshData()">
+            <i class="fas fa-sync-alt"></i>
+            Refresh
+        </button>
+    </div>
+</div>
+
+<!-- Tab Navigation -->
+<div class="card mb-4">
+    <div style="display: flex; gap: 0.5rem;">
+        <button class="tab-btn active" data-mode="safe" onclick="switchTab('safe')">
+            <i class="fas fa-shield-alt"></i>
+            🛡️ Safe Overnight
+            <span class="tab-count" id="safe-count">0</span>
+        </button>
+        <button class="tab-btn" data-mode="aggressive" onclick="switchTab('aggressive')">
+            <i class="fas fa-rocket"></i>
+            ⚡ Aggressive (Top Gainers)
+            <span class="tab-count" id="aggressive-count">0</span>
+        </button>
+    </div>
+</div>
+
+<!-- Mode Info Banner -->
+<div id="mode-banner-safe" class="card mb-4"
+    style="background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(16, 185, 129, 0.05)); border-color: #22c55e;">
+    <div class="flex gap-3">
+        <i class="fas fa-shield-alt" style="color: #22c55e; font-size: 1.5rem;"></i>
+        <div>
+            <strong style="color: #4ade80;">🛡️ Safe Overnight - Kriteria Konservatif</strong>
+            <p style="margin-top: 0.25rem; color: var(--text-secondary); font-size: 0.875rem;">
+                RSI oversold (25-45), green candle/strong close, volume OK. Risiko lebih rendah.
+            </p>
+        </div>
+    </div>
+</div>
+
+<div id="mode-banner-aggressive" class="card mb-4"
+    style="display: none; background: linear-gradient(135deg, rgba(249, 115, 22, 0.1), rgba(239, 68, 68, 0.05)); border-color: #f97316;">
+    <div class="flex gap-3">
+        <i class="fas fa-rocket" style="color: #f97316; font-size: 1.5rem;"></i>
+        <div>
+            <strong style="color: #fb923c;">⚡ Aggressive Overnight - Top Gainers</strong>
+            <p style="margin-top: 0.25rem; color: var(--text-secondary); font-size: 0.875rem;">
+                Saham dengan momentum kuat >5% hari ini. <strong>Risiko lebih tinggi!</strong> Target quick profit 5%.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Time Alert -->
+<div id="time-alert" class="card mb-4" style="display: none;"></div>
+
+<!-- Recommendations Grid -->
+<div class="grid grid-cols-3 mb-4" id="recommendations-grid">
+    <div class="loading" style="grid-column: span 3;">
+        <div class="spinner"></div>
+    </div>
+</div>
+
+<!-- Strategy Info -->
+<div class="grid grid-cols-2">
+    <div class="card">
+        <h4 style="color: var(--success); margin-bottom: 0.75rem;">
+            <i class="fas fa-shield-alt"></i> Safe Mode Criteria
+        </h4>
+        <ul style="color: var(--text-secondary); font-size: 0.875rem; padding-left: 1.25rem;">
+            <li>🟢 RSI oversold (25-45) - potensi bounce</li>
+            <li>📈 Green candle / strong close</li>
+            <li>📊 Volume normal-tinggi</li>
+            <li>💪 Support level holding</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h4 style="color: #f97316; margin-bottom: 0.75rem;">
+            <i class="fas fa-rocket"></i> Aggressive Mode Criteria
+        </h4>
+        <ul style="color: var(--text-secondary); font-size: 0.875rem; padding-left: 1.25rem;">
+            <li>🔥 Gainer >5% hari ini (momentum)</li>
+            <li>📊 Volume spike >1.5x</li>
+            <li>💪 Strong close di high</li>
+            <li>⚠️ RSI bisa tinggi (max 85)</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<style>
+    .tab-btn {
+        padding: 0.75rem 1.25rem;
+        border: 1px solid var(--border-color);
+        background: var(--bg-input);
+        color: var(--text-secondary);
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .tab-btn:hover {
+        background: var(--bg-card-hover);
+        border-color: var(--accent-blue);
+    }
+
+    .tab-btn.active {
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        color: white;
+        border-color: #3b82f6;
+    }
+
+    .tab-btn[data-mode="aggressive"].active {
+        background: linear-gradient(135deg, #f97316, #dc2626);
+        border-color: #f97316;
+    }
+
+    .tab-count {
+        padding: 0.15rem 0.5rem;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        font-size: 0.75rem;
+    }
+</style>
+
+<script>
+    let currentMode = 'safe';
+    let allData = null;
+
+    function updateTimeAlert() {
+        const now = new Date();
+        const hours = now.getHours();
+        const minutes = now.getMinutes();
+        const alertDiv = document.getElementById('time-alert');
+
+        if (hours === 15 && minutes <= 30) {
+            alertDiv.style.display = 'block';
+            alertDiv.style.background = 'linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(6, 182, 212, 0.2))';
+            alertDiv.style.borderColor = 'var(--success)';
+            alertDiv.innerHTML = `
+                <div class="flex gap-3 items-center">
+                    <div class="animate-pulse">
+                        <i class="fas fa-bell" style="color: var(--success); font-size: 2rem;"></i>
+                    </div>
+                    <div>
+                        <strong style="color: var(--success); font-size: 1.25rem;">🔔 WAKTU ENTRY!</strong>
+                        <p style="margin-top: 0.25rem;">Sekarang waktu yang tepat untuk entry overnight.</p>
+                    </div>
+                </div>
+            `;
+        } else if (hours === 9 || (hours === 10 && minutes <= 30)) {
+            alertDiv.style.display = 'block';
+            alertDiv.style.background = 'linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(239, 68, 68, 0.2))';
+            alertDiv.style.borderColor = 'var(--warning)';
+            alertDiv.innerHTML = `
+                <div class="flex gap-3 items-center">
+                    <div class="animate-pulse">
+                        <i class="fas fa-sign-out-alt" style="color: var(--warning); font-size: 2rem;"></i>
+                    </div>
+                    <div>
+                        <strong style="color: var(--warning); font-size: 1.25rem;">⏰ WAKTU EXIT!</strong>
+                        <p style="margin-top: 0.25rem;">Sekarang waktu untuk exit posisi overnight.</p>
+                    </div>
+                </div>
+            `;
+        } else {
+            alertDiv.style.display = 'none';
+        }
+    }
+
+    function switchTab(mode) {
+        currentMode = mode;
+
+        // Update tab buttons
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+            if (btn.dataset.mode === mode) {
+                btn.classList.add('active');
+            }
+        });
+
+        // Update banners
+        document.getElementById('mode-banner-safe').style.display = mode === 'safe' ? 'block' : 'none';
+        document.getElementById('mode-banner-aggressive').style.display = mode === 'aggressive' ? 'block' : 'none';
+
+        // Re-render with cached data or reload
+        if (allData) {
+            renderRecommendations(mode === 'safe' ? allData.safe_recommendations : allData.aggressive_recommendations, mode);
+        } else {
+            loadRecommendations();
+        }
+    }
+
+    async function loadRecommendations() {
+        const grid = document.getElementById('recommendations-grid');
+        grid.innerHTML = '<div class="loading" style="grid-column: span 3;"><div class="spinner"></div></div>';
+
+        const data = await fetchAPI('/api/recommendations/overnight?mode=all');
+
+        if (!data) {
+            grid.innerHTML = '<div class="empty-state" style="grid-column: span 3;"><i class="fas fa-moon"></i><h3>Error Loading Data</h3></div>';
+            return;
+        }
+
+        allData = data;
+
+        // Update counts
+        document.getElementById('safe-count').textContent = data.safe_count || 0;
+        document.getElementById('aggressive-count').textContent = data.aggressive_count || 0;
+
+        // Render based on current mode
+        const recs = currentMode === 'safe' ? data.safe_recommendations : data.aggressive_recommendations;
+        renderRecommendations(recs, currentMode);
+    }
+
+    function renderRecommendations(recommendations, mode) {
+        const grid = document.getElementById('recommendations-grid');
+
+        if (!recommendations || recommendations.length === 0) {
+            grid.innerHTML = `
+                <div class="empty-state" style="grid-column: span 3;">
+                    <i class="fas fa-moon"></i>
+                    <h3>Tidak Ada Sinyal ${mode === 'safe' ? 'Safe' : 'Aggressive'}</h3>
+                    <p>${mode === 'safe' ? 'Belum ada saham yang memenuhi kriteria konservatif.' : 'Belum ada top gainers yang layak untuk overnight.'}</p>
+                </div>
+            `;
+            return;
+        }
+
+        grid.innerHTML = recommendations.map((rec, index) => `
+        <div class="card animate-fade-in" style="animation-delay: ${index * 0.1}s; ${rec.is_gorengan ? 'border-color: #f97316;' : ''} ${mode === 'aggressive' ? 'border-color: #f97316;' : ''}">
+            <div class="flex flex-between items-center mb-2">
+                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                    <span style="font-size: 0.75rem; padding: 0.25rem 0.5rem; background: var(--bg-input); border-radius: var(--radius-sm);">#${index + 1}</span>
+                    ${mode === 'aggressive' ? '<span style="font-size: 0.6rem; padding: 0.15rem 0.35rem; background: linear-gradient(135deg, #f97316, #dc2626); border-radius: 3px; color: white;">⚡ AGGR</span>' : '<span style="font-size: 0.6rem; padding: 0.15rem 0.35rem; background: #22c55e; border-radius: 3px; color: white;">🛡️ SAFE</span>'}
+                    ${rec.is_gorengan ? '<span style="font-size: 0.6rem; padding: 0.15rem 0.35rem; background: linear-gradient(135deg, #f97316, #dc2626); border-radius: 3px; color: white;">🔥</span>' : ''}
+                    ${rec.vwap ? `<span style="font-size: 0.6rem; padding: 0.1rem 0.25rem; background: ${rec.vwap.price_vs_vwap === 'above' ? 'rgba(34, 197, 94, 0.2)' : 'rgba(239, 68, 68, 0.2)'}; border-radius: 3px; color: ${rec.vwap.price_vs_vwap === 'above' ? '#22c55e' : '#ef4444'};">${rec.vwap.price_vs_vwap === 'above' ? '↑' : '↓'}VWAP</span>` : ''}
+                </div>
+                <span class="recommendation-badge buy">${rec.signal_type || 'BUY'}</span>
+            </div>
+            
+            <h2 style="font-size: 1.75rem; margin-bottom: 0.5rem;">${rec.symbol}</h2>
+            
+            <!-- Daily change for aggressive mode -->
+            ${mode === 'aggressive' && rec.daily_change ? `
+            <div style="margin-bottom: 0.75rem; padding: 0.4rem 0.6rem; background: ${rec.daily_change >= 10 ? 'rgba(239, 68, 68, 0.1)' : 'rgba(34, 197, 94, 0.1)'}; border-radius: 4px;">
+                <span style="font-size: 1.25rem; font-weight: bold; color: ${rec.daily_change >= 10 ? '#ef4444' : '#22c55e'};">+${rec.daily_change}%</span>
+                <span style="font-size: 0.75rem; color: var(--text-muted);"> today</span>
+                ${rec.momentum_5d ? `<span style="font-size: 0.75rem; color: var(--text-secondary); margin-left: 0.5rem;">5D: +${rec.momentum_5d}%</span>` : ''}
+            </div>
+            ` : ''}
+            
+            <!-- Signals -->
+            ${rec.signals?.length > 0 ? `
+            <div style="display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.75rem;">
+                ${rec.signals.slice(0, 3).map(sig => `<span style="font-size: 0.65rem; padding: 0.15rem 0.35rem; background: rgba(249, 115, 22, 0.2); border-radius: 3px; color: #fb923c;">${sig}</span>`).join('')}
+            </div>
+            ` : `
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap;">
+                ${rec.green_candle ? '<span class="indicator-badge bullish">Green Candle</span>' : ''}
+                ${rec.strong_close ? '<span class="indicator-badge bullish">Strong Close</span>' : ''}
+            </div>
+            `}
+            
+            <div class="recommendation-prices">
+                <div class="price-item">
+                    <div class="price-label">Entry</div>
+                    <div class="price-value entry font-mono">Rp ${rec.entry_price?.toLocaleString() || '-'}</div>
+                </div>
+                <div class="price-item">
+                    <div class="price-label">TP (+${mode === 'aggressive' ? '5' : rec.tp_pct || 3}%)</div>
+                    <div class="price-value tp font-mono">Rp ${rec.take_profit?.toLocaleString() || '-'}</div>
+                </div>
+                <div class="price-item">
+                    <div class="price-label">SL</div>
+                    <div class="price-value sl font-mono">Rp ${rec.stop_loss?.toLocaleString() || '-'}</div>
+                </div>
+            </div>
+            
+            <!-- Trailing Stop -->
+            ${rec.trailing_stop_enabled ? `
+            <div style="margin-top: 0.75rem; padding: 0.4rem; background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.3); border-radius: var(--radius-sm); font-size: 0.75rem;">
+                <i class="fas fa-arrow-trend-up" style="color: #a78bfa;"></i>
+                <span style="color: #a78bfa;">Trailing Stop</span> Aktif +${rec.trailing_activation_pct}%, trail ${rec.trailing_trail_pct}%
+            </div>
+            ` : ''}
+            
+            <div class="mt-3">
+                <div class="flex flex-between items-center mb-1">
+                    <span style="font-size: 0.8rem;">Strength</span>
+                    <span class="font-bold">${rec.strength || rec.score || 0}%</span>
+                </div>
+                <div class="strength-bar">
+                    <div class="strength-fill ${(rec.strength || rec.score || 0) >= 70 ? 'high' : 'medium'}" style="width: ${rec.strength || rec.score || 0}%;"></div>
+                </div>
+            </div>
+            
+            <a href="/stock/${rec.symbol}" class="btn btn-primary mt-3" style="width: 100%;">
+                <i class="fas fa-chart-line"></i> Detail
+            </a>
+        </div>
+    `).join('');
+    }
+
+    function refreshData() {
+        showToast('Refreshing data...');
+        allData = null;
+        loadRecommendations();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        updateTimeAlert();
+        loadRecommendations();
+        setInterval(updateTimeAlert, 60000);
+    });
+</script>
+{% endblock %}

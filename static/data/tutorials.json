@@ -1,0 +1,173 @@
+{
+    "tutorials": [
+        {
+            "id": "membaca-candlestick",
+            "title": "Membaca Candlestick untuk Pemula",
+            "description": "Pelajari cara membaca grafik candlestick dan memahami pola-pola dasar yang sering muncul.",
+            "category": "teknikal",
+            "difficulty": "pemula",
+            "duration": "15 menit",
+            "image": "https://www.investopedia.com/thmb/2zPNBE8LvT0KLqexLhKu4xP0-3k=/750x0/filters:no_upscale():max_bytes(150000):strip_icc():format(webp)/dotdash_Final_Candlestick_Charting_What_Is_It_Sep_2020-01-ae46c65a7b8c4077b88f69ebf3ba5e5e.jpg",
+            "sections": [
+                {
+                    "title": "Apa itu Candlestick?",
+                    "content": "Candlestick adalah jenis grafik yang menampilkan pergerakan harga dalam bentuk batang lilin. Setiap candle menunjukkan 4 informasi penting: harga pembukaan (Open), harga tertinggi (High), harga terendah (Low), dan harga penutupan (Close)."
+                },
+                {
+                    "title": "Anatomi Candlestick",
+                    "content": "**Body (Badan)**: Area antara Open dan Close. Jika Close > Open = bullish (hijau/putih). Jika Close < Open = bearish (merah/hitam).\n\n**Shadow/Wick (Sumbu)**: Garis tipis di atas dan bawah body. Upper shadow menunjukkan High, lower shadow menunjukkan Low."
+                },
+                {
+                    "title": "Pola Candlestick Bullish",
+                    "content": "**1. Hammer**: Body kecil di atas, shadow bawah panjang. Muncul di downtrend, sinyal reversal naik.\n\n**2. Bullish Engulfing**: Candle hijau besar yang 'menelan' candle merah sebelumnya.\n\n**3. Morning Star**: Pola 3 candle - merah besar, body kecil, hijau besar. Sinyal reversal kuat."
+                },
+                {
+                    "title": "Pola Candlestick Bearish",
+                    "content": "**1. Shooting Star**: Body kecil di bawah, shadow atas panjang. Muncul di uptrend, sinyal reversal turun.\n\n**2. Bearish Engulfing**: Candle merah besar yang 'menelan' candle hijau sebelumnya.\n\n**3. Evening Star**: Kebalikan Morning Star. Sinyal reversal dari uptrend ke downtrend."
+                },
+                {
+                    "title": "Pola Indecision",
+                    "content": "**Doji**: Body sangat kecil (Open ≈ Close). Menunjukkan keraguan pasar, bisa jadi sinyal reversal jika muncul di puncak/dasar trend."
+                }
+            ]
+        },
+        {
+            "id": "analisis-fundamental",
+            "title": "Dasar Analisis Fundamental Saham",
+            "description": "Memahami cara menganalisis kesehatan keuangan dan nilai intrinsik perusahaan.",
+            "category": "fundamental",
+            "difficulty": "pemula",
+            "duration": "20 menit",
+            "image": "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=800",
+            "sections": [
+                {
+                    "title": "Apa itu Analisis Fundamental?",
+                    "content": "Analisis fundamental adalah metode menilai saham berdasarkan kondisi keuangan dan bisnis perusahaan. Tujuannya adalah menemukan saham yang diperdagangkan di bawah nilai wajarnya (undervalued)."
+                },
+                {
+                    "title": "Rasio Profitabilitas",
+                    "content": "**EPS (Earning Per Share)**: Laba per lembar saham. Semakin tinggi, semakin profitable.\n\n**ROE (Return on Equity)**: Laba dibagi ekuitas. ROE > 15% dianggap bagus.\n\n**Net Profit Margin**: Laba bersih dibagi pendapatan. Margin tinggi = efisien."
+                },
+                {
+                    "title": "Rasio Valuasi",
+                    "content": "**PER (Price to Earning)**: Harga dibagi EPS. PER rendah bisa berarti murah, tapi perlu bandingkan dengan industri.\n\n**PBV (Price to Book Value)**: Harga dibagi nilai buku. PBV < 1 artinya saham dijual di bawah nilai aset bersih."
+                },
+                {
+                    "title": "Rasio Kesehatan Keuangan",
+                    "content": "**DER (Debt to Equity)**: Total hutang dibagi ekuitas. DER < 1 artinya hutang lebih kecil dari modal sendiri.\n\n**Current Ratio**: Aset lancar dibagi kewajiban lancar. > 1 artinya mampu bayar hutang jangka pendek."
+                },
+                {
+                    "title": "Tips Analisis Fundamental",
+                    "content": "1. Bandingkan rasio dengan kompetitor di industri yang sama\n2. Lihat konsistensi pertumbuhan minimal 3-5 tahun\n3. Perhatikan tren, bukan hanya angka satu periode\n4. Baca laporan keuangan dan annual report"
+                }
+            ]
+        },
+        {
+            "id": "indikator-rsi",
+            "title": "Memahami Indikator RSI",
+            "description": "Cara menggunakan RSI (Relative Strength Index) untuk mengidentifikasi kondisi overbought dan oversold.",
+            "category": "indikator",
+            "difficulty": "pemula",
+            "duration": "12 menit",
+            "image": "https://www.investopedia.com/thmb/fSu8n4bGz0C9UGRhRTvT1kZnqzY=/750x0/filters:no_upscale():max_bytes(150000):strip_icc():format(webp)/RSI_final2-5c60eb1fc9e77c00016c4b6e.png",
+            "sections": [
+                {
+                    "title": "Apa itu RSI?",
+                    "content": "RSI (Relative Strength Index) adalah indikator momentum yang mengukur kecepatan dan perubahan pergerakan harga. RSI berkisar antara 0-100 dan umumnya dihitung dengan periode 14 hari."
+                },
+                {
+                    "title": "Interpretasi RSI",
+                    "content": "**RSI > 70**: Overbought (jenuh beli). Harga sudah naik terlalu cepat, berpotensi koreksi.\n\n**RSI < 30**: Oversold (jenuh jual). Harga sudah turun terlalu cepat, berpotensi rebound.\n\n**RSI 50**: Level netral. Di atas 50 cenderung bullish, di bawah 50 cenderung bearish."
+                },
+                {
+                    "title": "Divergence RSI",
+                    "content": "**Bullish Divergence**: Harga membuat lower low, tapi RSI membuat higher low. Sinyal reversal naik.\n\n**Bearish Divergence**: Harga membuat higher high, tapi RSI membuat lower high. Sinyal reversal turun.\n\nDivergence adalah sinyal powerful yang sering mendahului perubahan trend."
+                },
+                {
+                    "title": "Tips Menggunakan RSI",
+                    "content": "1. Jangan hanya andalkan RSI, kombinasikan dengan indikator lain\n2. Di trend kuat, RSI bisa bertahan di overbought/oversold cukup lama\n3. Gunakan divergence sebagai konfirmasi tambahan\n4. Sesuaikan level (70/30) berdasarkan volatilitas saham"
+                }
+            ]
+        },
+        {
+            "id": "support-resistance",
+            "title": "Support dan Resistance",
+            "description": "Cara mengidentifikasi dan menggunakan level support dan resistance untuk entry dan exit.",
+            "category": "teknikal",
+            "difficulty": "pemula",
+            "duration": "15 menit",
+            "image": "https://www.investopedia.com/thmb/8M4lQm0eHl3eC5OHlK5l3DF1j0I=/750x0/filters:no_upscale():max_bytes(150000):strip_icc():format(webp)/SupRes1-5c6b0c8e46e0fb0001fac3e5.png",
+            "sections": [
+                {
+                    "title": "Pengertian Support & Resistance",
+                    "content": "**Support**: Level harga di mana demand (pembeli) cukup kuat untuk menghentikan penurunan. Seperti 'lantai' yang menahan harga.\n\n**Resistance**: Level harga di mana supply (penjual) cukup kuat untuk menghentikan kenaikan. Seperti 'atap' yang menahan harga."
+                },
+                {
+                    "title": "Cara Mengidentifikasi",
+                    "content": "1. **Historical**: Lihat level di mana harga pernah berbalik arah berkali-kali\n2. **Round Numbers**: Angka bulat seperti 1000, 5000, 10000 sering menjadi S/R psikologis\n3. **Moving Average**: MA50 dan MA200 sering bertindak sebagai dynamic S/R\n4. **Fibonacci Retracement**: Level 38.2%, 50%, 61.8%"
+                },
+                {
+                    "title": "Trading dengan S/R",
+                    "content": "**Buy di Support**: Entry saat harga mendekati support dengan konfirmasi bullish candle.\n\n**Sell di Resistance**: Exit atau short saat harga mendekati resistance.\n\n**Breakout Trading**: Entry saat harga berhasil menembus S/R dengan volume tinggi."
+                },
+                {
+                    "title": "Role Reversal",
+                    "content": "Ketika resistance berhasil ditembus, level tersebut berubah menjadi support (dan sebaliknya). Ini adalah konsep penting dalam analisis teknikal.\n\nContoh: Saham breakout resistance 5000, lalu pullback ke 5000 - sekarang 5000 menjadi support."
+                }
+            ]
+        },
+        {
+            "id": "money-management",
+            "title": "Money Management untuk Trader",
+            "description": "Strategi mengelola modal dan risiko agar bisa bertahan di pasar jangka panjang.",
+            "category": "manajemen",
+            "difficulty": "pemula",
+            "duration": "18 menit",
+            "image": "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800",
+            "sections": [
+                {
+                    "title": "Pentingnya Money Management",
+                    "content": "Money management adalah kunci bertahan di pasar. Trader yang hebat tidak hanya tahu kapan entry, tapi juga tahu berapa besar risiko yang siap ditanggung per trade."
+                },
+                {
+                    "title": "Aturan 1-2%",
+                    "content": "**Jangan risiko lebih dari 1-2% modal per trade**.\n\nContoh: Modal 100 juta, maksimal risiko per trade = 1-2 juta.\n\nDengan aturan ini, Anda perlu salah 50-100 kali berturut-turut untuk bangkrut. Ini hampir tidak mungkin terjadi jika sistem trading Anda reasonable."
+                },
+                {
+                    "title": "Position Sizing",
+                    "content": "Formula: Jumlah Lot = Risiko per Trade / (Entry - Stop Loss)\n\nContoh:\n- Modal: 100 juta\n- Risiko 2% = 2 juta\n- Entry: 1000, Stop Loss: 950 (risiko 50/lembar)\n- Position = 2.000.000 / 50 = 40.000 lembar = 400 lot"
+                },
+                {
+                    "title": "Risk Reward Ratio",
+                    "content": "Minimal gunakan RR 1:2. Artinya target profit 2x lebih besar dari stop loss.\n\nDengan RR 1:2, Anda hanya perlu menang 40% dari trade untuk profitable!\n\nContoh: SL 50 poin, TP 100 poin = RR 1:2"
+                },
+                {
+                    "title": "Diversifikasi",
+                    "content": "1. Jangan taruh semua modal di satu saham\n2. Maksimal 20-25% modal per saham\n3. Diversifikasi antar sektor\n4. Sisihkan cash untuk opportunity"
+                }
+            ]
+        }
+    ],
+    "categories": [
+        {
+            "id": "teknikal",
+            "name": "Analisis Teknikal",
+            "icon": "fa-chart-line"
+        },
+        {
+            "id": "fundamental",
+            "name": "Analisis Fundamental",
+            "icon": "fa-building"
+        },
+        {
+            "id": "indikator",
+            "name": "Indikator",
+            "icon": "fa-gauge"
+        },
+        {
+            "id": "manajemen",
+            "name": "Manajemen Risiko",
+            "icon": "fa-shield"
+        }
+    ]
+}

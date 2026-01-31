@@ -1,0 +1,767 @@
+{% extends "base.html" %}
+
+{% block title %}Broker Summary - IDX Trading System{% endblock %}
+
+{% block content %}
+<style>
+    .broker-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .search-form {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    .search-form input {
+        padding: 0.75rem 1rem;
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        color: var(--text-primary);
+        width: 150px;
+        text-transform: uppercase;
+        font-size: 1.1rem;
+        font-weight: bold;
+    }
+
+    .search-form button {
+        padding: 0.75rem 1.5rem;
+        background: linear-gradient(135deg, var(--accent-blue), #1d4ed8);
+        color: white;
+        border: none;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .refresh-settings {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .refresh-toggle {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    .toggle-switch {
+        position: relative;
+        width: 50px;
+        height: 26px;
+        background: var(--bg-input);
+        border-radius: 13px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+
+    .toggle-switch.active {
+        background: var(--accent-green);
+    }
+
+    .toggle-switch::after {
+        content: '';
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 20px;
+        height: 20px;
+        background: white;
+        border-radius: 50%;
+        transition: transform 0.3s;
+    }
+
+    .toggle-switch.active::after {
+        transform: translateX(24px);
+    }
+
+    .broker-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .broker-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .broker-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+    }
+
+    .broker-card-header {
+        padding: 1rem 1.25rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .broker-card-header.buyers {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), transparent);
+        border-bottom: 2px solid var(--success);
+    }
+
+    .broker-card-header.sellers {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), transparent);
+        border-bottom: 2px solid var(--danger);
+    }
+
+    .broker-card-title {
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .broker-card-title.buyers {
+        color: var(--success);
+    }
+
+    .broker-card-title.sellers {
+        color: var(--danger);
+    }
+
+    .broker-table {
+        width: 100%;
+    }
+
+    .broker-table th {
+        text-align: left;
+        padding: 0.75rem 1rem;
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        background: var(--bg-input);
+    }
+
+    .broker-table td {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .broker-code {
+        font-weight: 700;
+        font-size: 1rem;
+    }
+
+    .broker-code.buy {
+        color: var(--success);
+    }
+
+    .broker-code.sell {
+        color: var(--danger);
+    }
+
+    .value-cell {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.9rem;
+    }
+
+    .symbol-display {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--accent-blue);
+        margin-bottom: 0.25rem;
+    }
+
+    .timestamp {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+    }
+
+    .foreign-flow {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .flow-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 1.25rem;
+        text-align: center;
+    }
+
+    .flow-label {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .flow-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    .flow-value.buy {
+        color: var(--success);
+    }
+
+    .flow-value.sell {
+        color: var(--danger);
+    }
+
+    .flow-value.net-positive {
+        color: var(--success);
+    }
+
+    .flow-value.net-negative {
+        color: var(--danger);
+    }
+
+    .loading-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .loading-overlay.active {
+        display: flex;
+    }
+
+    .loading-spinner-large {
+        width: 50px;
+        height: 50px;
+        border: 4px solid var(--border-color);
+        border-top-color: var(--accent-blue);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .loading-text {
+        color: var(--text-primary);
+        font-size: 1.1rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: var(--text-muted);
+    }
+
+    .config-warning {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), transparent);
+        border: 1px solid var(--warning);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .rank-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        font-size: 0.75rem;
+        font-weight: bold;
+        margin-right: 0.5rem;
+    }
+
+    .rank-1 {
+        background: linear-gradient(135deg, #ffd700, #ffed4e);
+        color: #000;
+    }
+
+    .rank-2 {
+        background: linear-gradient(135deg, #c0c0c0, #e0e0e0);
+        color: #000;
+    }
+
+    .rank-3 {
+        background: linear-gradient(135deg, #cd7f32, #daa520);
+        color: #fff;
+    }
+
+    .rank-other {
+        background: var(--bg-input);
+        color: var(--text-secondary);
+    }
+</style>
+
+<div class="broker-header">
+    <div>
+        <h1 style="font-size: 1.5rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fas fa-building" style="color: var(--accent-purple);"></i>
+            Broker Summary
+        </h1>
+        <p style="color: var(--text-secondary); margin-top: 0.25rem;">
+            Data dari Stockbit - Akumulasi volume per sekuritas
+            <span id="session-status" style="margin-left: 0.5rem;"></span>
+        </p>
+    </div>
+
+    <div class="search-form">
+        <input type="text" id="symbol-input" placeholder="BBCA" maxlength="4">
+        <button onclick="fetchBrokerData()">
+            <i class="fas fa-search"></i> Cek
+        </button>
+    </div>
+</div>
+
+<!-- Login Required Banner -->
+<div id="login-banner" class="card mb-4"
+    style="display: none; background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), transparent); border-color: var(--accent-blue);">
+    <div style="display: flex; gap: 1rem; align-items: flex-start;">
+        <i class="fas fa-user-lock" style="color: var(--accent-blue); font-size: 2rem; margin-top: 0.25rem;"></i>
+        <div style="flex: 1;">
+            <strong style="color: var(--accent-blue); font-size: 1.1rem;">Login ke Stockbit Diperlukan</strong>
+            <p style="margin-top: 0.5rem; color: var(--text-secondary);">
+                Jalankan command berikut di Terminal untuk login (support 2FA):
+            </p>
+            <div
+                style="background: var(--bg-input); padding: 1rem; border-radius: var(--radius-md); margin-top: 0.75rem; font-family: monospace;">
+                <code
+                    style="color: var(--accent-green);">cd /Volumes/Ahmad/Project/saham && source venv/bin/activate && python stockbit_login.py</code>
+                <button onclick="copyLoginCommand()"
+                    style="margin-left: 1rem; padding: 0.25rem 0.5rem; background: var(--accent-blue); color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">
+                    <i class="fas fa-copy"></i> Copy
+                </button>
+            </div>
+            <p style="margin-top: 0.75rem; color: var(--text-muted); font-size: 0.9rem;">
+                <i class="fas fa-info-circle"></i> Setelah login selesai, klik tombol <strong>Refresh Status</strong> di
+                bawah.
+            </p>
+            <button onclick="checkSession()"
+                style="margin-top: 0.75rem; padding: 0.5rem 1rem; background: var(--accent-blue); color: white; border: none; border-radius: var(--radius-md); cursor: pointer;">
+                <i class="fas fa-sync"></i> Refresh Status
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Session Active Banner -->
+<div id="session-banner" class="card mb-4"
+    style="display: none; background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), transparent); border-color: var(--success);">
+    <div style="display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <i class="fas fa-check-circle" style="color: var(--success); font-size: 1.5rem;"></i>
+            <div>
+                <strong style="color: var(--success);">Session Stockbit Aktif</strong>
+                <p style="margin-top: 0.25rem; color: var(--text-secondary);">
+                    Anda sudah login. Masukkan kode saham dan klik Cek.
+                </p>
+            </div>
+        </div>
+        <button onclick="logoutStockbit()" style="padding: 0.5rem 1rem; background: transparent; color: var(--text-muted); 
+                   border: 1px solid var(--border-color); border-radius: var(--radius-md); cursor: pointer;
+                   font-size: 0.85rem;">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+    </div>
+</div>
+
+<!-- Auto Refresh Settings -->
+<div class="card mb-4">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div id="current-symbol" style="display: none;">
+            <div class="symbol-display" id="display-symbol">-</div>
+            <div class="timestamp" id="display-timestamp">-</div>
+        </div>
+        <div class="refresh-settings">
+            <div class="refresh-toggle">
+                <span>Auto Refresh</span>
+                <div class="toggle-switch" id="auto-refresh-toggle" onclick="toggleAutoRefresh()"></div>
+            </div>
+            <select id="refresh-interval"
+                style="padding: 0.5rem; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-md); color: var(--text-primary);">
+                <option value="10">10 detik</option>
+                <option value="30" selected>30 detik</option>
+                <option value="60">1 menit</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<!-- Foreign Flow Summary -->
+<div class="foreign-flow" id="foreign-flow" style="display: none;">
+    <div class="flow-card">
+        <div class="flow-label">Foreign Buy</div>
+        <div class="flow-value buy" id="foreign-buy">-</div>
+    </div>
+    <div class="flow-card">
+        <div class="flow-label">Foreign Sell</div>
+        <div class="flow-value sell" id="foreign-sell">-</div>
+    </div>
+    <div class="flow-card">
+        <div class="flow-label">Net Foreign</div>
+        <div class="flow-value" id="foreign-net">-</div>
+    </div>
+</div>
+
+<!-- Broker Grid -->
+<div class="broker-grid" id="broker-grid" style="display: none;">
+    <!-- Top Buyers -->
+    <div class="broker-card">
+        <div class="broker-card-header buyers">
+            <div class="broker-card-title buyers">
+                <i class="fas fa-arrow-up"></i> Top Buyers
+            </div>
+            <span id="total-buy-volume" style="font-weight: 600; color: var(--success);">-</span>
+        </div>
+        <table class="broker-table">
+            <thead>
+                <tr>
+                    <th>Broker</th>
+                    <th>Lot</th>
+                    <th>Value</th>
+                </tr>
+            </thead>
+            <tbody id="buyers-table">
+                <tr>
+                    <td colspan="3" style="text-align: center; color: var(--text-muted);">-</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Top Sellers -->
+    <div class="broker-card">
+        <div class="broker-card-header sellers">
+            <div class="broker-card-title sellers">
+                <i class="fas fa-arrow-down"></i> Top Sellers
+            </div>
+            <span id="total-sell-volume" style="font-weight: 600; color: var(--danger);">-</span>
+        </div>
+        <table class="broker-table">
+            <thead>
+                <tr>
+                    <th>Broker</th>
+                    <th>Lot</th>
+                    <th>Value</th>
+                </tr>
+            </thead>
+            <tbody id="sellers-table">
+                <tr>
+                    <td colspan="3" style="text-align: center; color: var(--text-muted);">-</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- External Links Section -->
+<div id="external-links" class="card mb-4" style="display: none;">
+    <div style="text-align: center; padding: 2rem;">
+        <i class="fas fa-external-link-alt"
+            style="font-size: 3rem; color: var(--accent-blue); margin-bottom: 1rem;"></i>
+        <h3 style="margin-bottom: 0.5rem;">Data Broker Summary</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+            Klik salah satu link di bawah untuk melihat broker summary lengkap:
+        </p>
+        <div id="link-buttons" style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+            <!-- Links will be populated by JS -->
+        </div>
+    </div>
+</div>
+
+<!-- Empty State -->
+<div id="empty-state" class="card empty-state">
+    <i class="fas fa-chart-bar" style="font-size: 4rem; opacity: 0.3; margin-bottom: 1rem;"></i>
+    <h3>Masukkan Kode Saham</h3>
+    <p>Ketik kode saham (contoh: BBCA) dan klik Cek untuk melihat broker summary</p>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loading-overlay">
+    <div class="loading-spinner-large"></div>
+    <div class="loading-text">Memuat data broker...</div>
+    <div style="color: var(--text-muted); font-size: 0.9rem;">Mohon tunggu sebentar</div>
+</div>
+
+<script>
+    let autoRefreshEnabled = false;
+    let refreshInterval = null;
+    let currentSymbol = '';
+    let hasSession = false;
+
+    async function checkSession() {
+        try {
+            const res = await fetch('/api/broker-summary/check-auth', { credentials: 'include' });
+            const data = await res.json();
+
+            hasSession = data.has_session;
+
+            if (hasSession) {
+                document.getElementById('login-banner').style.display = 'none';
+                document.getElementById('session-banner').style.display = 'block';
+                document.getElementById('session-status').innerHTML =
+                    '<span style="color: var(--success);"><i class="fas fa-circle" style="font-size: 0.5rem;"></i> Connected</span>';
+            } else {
+                document.getElementById('login-banner').style.display = 'block';
+                document.getElementById('session-banner').style.display = 'none';
+                document.getElementById('session-status').innerHTML =
+                    '<span style="color: var(--warning);"><i class="fas fa-circle" style="font-size: 0.5rem;"></i> Not logged in</span>';
+            }
+        } catch (e) {
+            console.error('Error checking session:', e);
+        }
+    }
+
+    function copyLoginCommand() {
+        const command = 'cd /Volumes/Ahmad/Project/saham && source venv/bin/activate && python stockbit_login.py';
+        navigator.clipboard.writeText(command).then(() => {
+            alert('Command di-copy ke clipboard! Paste di Terminal.');
+        }).catch(err => {
+            // Fallback for older browsers
+            const textArea = document.createElement('textarea');
+            textArea.value = command;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            alert('Command di-copy ke clipboard! Paste di Terminal.');
+        });
+    }
+
+    async function logoutStockbit() {
+        if (!confirm('Yakin ingin logout dari Stockbit?')) return;
+
+        try {
+            const res = await fetch('/api/broker-summary/logout', {
+                method: 'POST',
+                credentials: 'include'
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                alert('Session dihapus');
+                await checkSession();
+            }
+        } catch (e) {
+            alert('Error: ' + e.message);
+        }
+    }
+
+    async function fetchBrokerData() {
+        const symbol = document.getElementById('symbol-input').value.trim().toUpperCase();
+
+        if (!symbol) {
+            alert('Masukkan kode saham');
+            return;
+        }
+
+        currentSymbol = symbol;
+        showLoading();
+
+        try {
+            const res = await fetch(`/api/broker-summary/${symbol}`, { credentials: 'include' });
+            const data = await res.json();
+
+            hideLoading();
+
+            if (data.error && !data.external_links) {
+                alert('Error: ' + data.error);
+                return;
+            }
+
+            displayData(data);
+
+        } catch (error) {
+            hideLoading();
+            alert('Gagal mengambil data: ' + error.message);
+        }
+    }
+
+    function displayData(data) {
+        // Hide empty state
+        document.getElementById('empty-state').style.display = 'none';
+        document.getElementById('current-symbol').style.display = 'block';
+
+        // Update header
+        document.getElementById('display-symbol').textContent = data.symbol;
+        document.getElementById('display-timestamp').textContent = 'Update: ' + new Date(data.timestamp).toLocaleTimeString('id-ID');
+
+        // Check if we have external links (fallback mode)
+        if (data.external_links && !data.available) {
+            // Show external links section
+            document.getElementById('external-links').style.display = 'block';
+            document.getElementById('broker-grid').style.display = 'none';
+            document.getElementById('foreign-flow').style.display = 'none';
+
+            // Populate link buttons
+            const linksDiv = document.getElementById('link-buttons');
+            linksDiv.innerHTML = `
+                <a href="${data.external_links.stockbit}" target="_blank" 
+                   style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.5rem; 
+                          background: linear-gradient(135deg, #10B981, #059669); color: white; 
+                          border-radius: var(--radius-md); text-decoration: none; font-weight: 600;">
+                    <i class="fas fa-chart-line"></i> Stockbit
+                </a>
+                <a href="${data.external_links.indopremier}" target="_blank"
+                   style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.5rem; 
+                          background: linear-gradient(135deg, #3B82F6, #1D4ED8); color: white; 
+                          border-radius: var(--radius-md); text-decoration: none; font-weight: 600;">
+                    <i class="fas fa-building"></i> IndoPremier
+                </a>
+                <a href="${data.external_links.idx}" target="_blank"
+                   style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.5rem; 
+                          background: linear-gradient(135deg, #8B5CF6, #6D28D9); color: white; 
+                          border-radius: var(--radius-md); text-decoration: none; font-weight: 600;">
+                    <i class="fas fa-university"></i> IDX
+                </a>
+            `;
+            return;
+        }
+
+        // Show data sections
+        document.getElementById('external-links').style.display = 'none';
+        document.getElementById('broker-grid').style.display = 'grid';
+        document.getElementById('foreign-flow').style.display = 'grid';
+
+        // Update foreign flow
+        const ff = data.foreign_flow || {};
+        document.getElementById('foreign-buy').textContent = formatNumber(ff.buy_volume);
+        document.getElementById('foreign-sell').textContent = formatNumber(ff.sell_volume);
+
+        const netEl = document.getElementById('foreign-net');
+        const net = ff.net_volume || 0;
+        netEl.textContent = (net >= 0 ? '+' : '') + formatNumber(net);
+        netEl.className = 'flow-value ' + (net >= 0 ? 'net-positive' : 'net-negative');
+
+        // Update buyers table
+        const buyersTable = document.getElementById('buyers-table');
+        if (data.top_buyers && data.top_buyers.length > 0) {
+            let totalBuyLot = 0;
+            buyersTable.innerHTML = data.top_buyers.map((b, i) => {
+                totalBuyLot += b.lot || 0;
+                return `
+                    <tr>
+                        <td>
+                            <span class="rank-badge ${i < 3 ? 'rank-' + (i + 1) : 'rank-other'}">${i + 1}</span>
+                            <span class="broker-code buy">${b.broker}</span>
+                        </td>
+                        <td class="value-cell">${formatNumber(b.lot || b.volume / 100)}</td>
+                        <td class="value-cell">${formatValue(b.value)}</td>
+                    </tr>
+                `;
+            }).join('');
+            document.getElementById('total-buy-volume').textContent = formatNumber(totalBuyLot) + ' lot';
+        } else {
+            buyersTable.innerHTML = '<tr><td colspan="3" style="text-align: center; color: var(--text-muted);">Tidak ada data</td></tr>';
+        }
+
+        // Update sellers table
+        const sellersTable = document.getElementById('sellers-table');
+        if (data.top_sellers && data.top_sellers.length > 0) {
+            let totalSellLot = 0;
+            sellersTable.innerHTML = data.top_sellers.map((s, i) => {
+                totalSellLot += s.lot || 0;
+                return `
+                    <tr>
+                        <td>
+                            <span class="rank-badge ${i < 3 ? 'rank-' + (i + 1) : 'rank-other'}">${i + 1}</span>
+                            <span class="broker-code sell">${s.broker}</span>
+                        </td>
+                        <td class="value-cell">${formatNumber(s.lot || s.volume / 100)}</td>
+                        <td class="value-cell">${formatValue(s.value)}</td>
+                    </tr>
+                `;
+            }).join('');
+            document.getElementById('total-sell-volume').textContent = formatNumber(totalSellLot) + ' lot';
+        } else {
+            sellersTable.innerHTML = '<tr><td colspan="3" style="text-align: center; color: var(--text-muted);">Tidak ada data</td></tr>';
+        }
+    }
+
+    function formatNumber(num) {
+        if (!num && num !== 0) return '-';
+        return Math.round(num).toLocaleString('id-ID');
+    }
+
+    function formatValue(num) {
+        if (!num) return '-';
+        if (num >= 1e12) return (num / 1e12).toFixed(2) + ' T';
+        if (num >= 1e9) return (num / 1e9).toFixed(2) + ' M';
+        if (num >= 1e6) return (num / 1e6).toFixed(2) + ' Jt';
+        return formatNumber(num);
+    }
+
+    function showLoading() {
+        document.getElementById('loading-overlay').classList.add('active');
+    }
+
+    function hideLoading() {
+        document.getElementById('loading-overlay').classList.remove('active');
+    }
+
+    function toggleAutoRefresh() {
+        autoRefreshEnabled = !autoRefreshEnabled;
+        const toggle = document.getElementById('auto-refresh-toggle');
+
+        if (autoRefreshEnabled) {
+            toggle.classList.add('active');
+            startAutoRefresh();
+        } else {
+            toggle.classList.remove('active');
+            stopAutoRefresh();
+        }
+    }
+
+    function startAutoRefresh() {
+        if (refreshInterval) clearInterval(refreshInterval);
+
+        const interval = parseInt(document.getElementById('refresh-interval').value) * 1000;
+        refreshInterval = setInterval(() => {
+            if (currentSymbol) {
+                fetchBrokerData();
+            }
+        }, interval);
+    }
+
+    function stopAutoRefresh() {
+        if (refreshInterval) {
+            clearInterval(refreshInterval);
+            refreshInterval = null;
+        }
+    }
+
+    // Event listeners
+    document.getElementById('symbol-input').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') fetchBrokerData();
+    });
+
+    document.getElementById('refresh-interval').addEventListener('change', function () {
+        if (autoRefreshEnabled) {
+            startAutoRefresh();
+        }
+    });
+
+    // Init
+    document.addEventListener('DOMContentLoaded', checkSession);
+</script>
+{% endblock %}

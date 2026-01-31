@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar - IDX Trading System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a1628;
+            --bg-secondary: #0f1f38;
+            --bg-card: #162a46;
+            --border-color: #1e3a5f;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .auth-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .auth-logo {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .auth-title {
+            color: var(--text-primary);
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .auth-subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-label {
+            display: block;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .input-icon {
+            position: relative;
+        }
+
+        .input-icon i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .input-icon .form-input {
+            padding-left: 2.75rem;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.875rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-google {
+            background: white;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+
+        .btn-google:hover {
+            background: #f5f5f5;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 1.5rem 0;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+
+        .divider span {
+            padding: 0 1rem;
+        }
+
+        .auth-links {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .auth-links a {
+            color: var(--accent-blue);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .auth-links a:hover {
+            text-decoration: underline;
+        }
+
+        .alert {
+            padding: 0.875rem 1rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #6ee7b7;
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: #fcd34d;
+        }
+
+        .password-requirements {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        .progress-bar-container {
+            height: 30px;
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #059669);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .donation-tier-btn:hover {
+            border-color: #10b981;
+            transform: translateY(-2px);
+        }
+
+        .donation-tier-btn.selected {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">📈</div>
+                <h1 class="auth-title">Buat Akun Baru</h1>
+                <p class="auth-subtitle">Mulai trading dengan lebih cerdas</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                <i
+                    class="fas fa-{% if category == 'error' %}exclamation-circle{% elif category == 'success' %}check-circle{% else %}info-circle{% endif %}"></i>
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('auth.register') }}">
+                <div class="form-group">
+                    <label class="form-label">Nama Lengkap</label>
+                    <div class="input-icon">
+                        <i class="fas fa-user"></i>
+                        <input type="text" name="name" class="form-input" placeholder="John Doe" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <div class="input-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" name="email" class="form-input" placeholder="nama@email.com" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">No. HP (Opsional)</label>
+                    <div class="input-icon">
+                        <i class="fas fa-phone"></i>
+                        <input type="tel" name="phone" class="form-input" placeholder="08xxxxxxxxxx">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <div class="input-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" name="password" class="form-input" placeholder="••••••••" required
+                            minlength="8">
+                    </div>
+                    <p class="password-requirements">Minimal 8 karakter</p>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Konfirmasi Password</label>
+                    <div class="input-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" name="confirm_password" class="form-input" placeholder="••••••••"
+                            required>
+                    </div>
+                </div>
+
+                <button type="button" onclick="showRegistrationModal()" class="btn btn-primary">
+                    <i class="fas fa-user-plus"></i>
+                    Daftar Sekarang
+                </button>
+            </form>
+
+            <div class="divider">
+                <span>atau</span>
+            </div>
+
+            <a href="{{ url_for('auth.google_login') }}" class="btn btn-google">
+                <svg width="20" height="20" viewBox="0 0 24 24">
+                    <path fill="#4285F4"
+                        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                    <path fill="#34A853"
+                        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                    <path fill="#FBBC05"
+                        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+                    <path fill="#EA4335"
+                        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+                </svg>
+                Daftar dengan Google
+            </a>
+
+            <!-- Donation Info Section -->
+            <div
+                style="margin-top: 2rem; padding: 1.5rem; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.05)); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 12px;">
+                <div style="text-align: center; margin-bottom: 1rem;">
+                    <i class="fas fa-heart" style="font-size: 2rem; color: #10b981;"></i>
+                    <h3
+                        style="color: var(--text-primary); font-size: 1.125rem; margin-top: 0.5rem; margin-bottom: 0.5rem;">
+                        Support IDX Trading
+                    </h3>
+                    <p style="color: var(--text-secondary); font-size: 0.875rem;">
+                        Aplikasi ini 100% gratis selamanya!
+                    </p>
+                </div>
+
+                <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                    <div style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.6;">
+                        <p style="margin-bottom: 0.75rem;">
+                            <strong style="color: var(--text-primary);">🎯 Tujuan Donasi:</strong>
+                        </p>
+                        <ul style="list-style: none; padding-left: 0; margin: 0;">
+                            <li style="margin-bottom: 0.5rem;">✅ Cover biaya hosting & server</li>
+                            <li style="margin-bottom: 0.5rem;">✅ Upgrade AI API untuk analisis lebih baik</li>
+                            <li style="margin-bottom: 0.5rem;">✅ Pengembangan fitur baru</li>
+                            <li>✅ Tetap gratis untuk semua user</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div
+                    style="background: rgba(139, 92, 246, 0.1); padding: 1rem; border-radius: 8px; border: 1px solid rgba(139, 92, 246, 0.3); margin-bottom: 1rem;">
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+                        <strong style="color: var(--text-primary);">🎁 Perks Supporter (≥ Rp 100k):</strong>
+                    </p>
+                    <ul
+                        style="list-style: none; padding-left: 0; margin: 0; font-size: 0.75rem; color: var(--text-secondary);">
+                        <li>⭐ Badge Supporter di profile</li>
+                        <li>⭐ 200 AI requests/hari (dari 50)</li>
+                        <li>⭐ Priority support</li>
+                    </ul>
+                </div>
+
+                <div style="display: flex; gap: 0.75rem;">
+                    <a href="/support"
+                        style="flex: 1; padding: 0.75rem; background: linear-gradient(135deg, #10b981, #059669); color: white; text-align: center; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.875rem;">
+                        <i class="fas fa-heart"></i> Donasi Sekarang
+                    </a>
+                    <button onclick="showDonationModal()"
+                        style="flex: 1; padding: 0.75rem; background: var(--bg-secondary); color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 8px; font-weight: 600; font-size: 0.875rem; cursor: pointer;">
+                        <i class="fas fa-info-circle"></i> Info Lengkap
+                    </button>
+                </div>
+
+                <p style="text-align: center; margin-top: 1rem; font-size: 0.75rem; color: var(--text-muted);">
+                    Donasi bersifat sukarela. Aplikasi tetap gratis tanpa donasi.
+                </p>
+            </div>
+
+            <div class="auth-links">
+                Sudah punya akun? <a href="{{ url_for('auth.login') }}">Login di sini</a>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
+<!-- Registration Donation Modal -->
+<div id="registrationModal" class="modal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeRegistrationModal()">
+            <i class="fas fa-times"></i>
+        </button>
+
+        <!-- Header -->
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+            <i class="fas fa-heart" style="font-size: 3rem; color: #10b981;"></i>
+            <h2 style="color: var(--text-primary); font-size: 1.5rem; margin-top: 1rem; margin-bottom: 0.5rem;">
+                Selamat Datang di IDX Trading!
+            </h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                Aplikasi ini 100% gratis selamanya
+            </p>
+        </div>
+
+        <!-- TIER SELECTION SECTION -->
+        <div id="tier-selection-section">
+            <!-- Progress Section -->
+            <div style="margin-bottom: 1.5rem;">
+                <h3 style="color: var(--text-primary); font-size: 1rem; margin-bottom: 1rem;">
+                    📊 Progress Donasi Bulan Ini
+                </h3>
+                <div class="progress-bar-container">
+                    <div id="modal-progress-bar" class="progress-bar-fill" style="width: 0%;">0%</div>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 0.5rem; font-size: 0.875rem;">
+                    <span style="color: var(--text-secondary);">
+                        Terkumpul: <strong id="modal-collected" style="color: #10b981;">Rp 0</strong>
+                    </span>
+                    <span style="color: var(--text-secondary);">
+                        Target: <strong style="color: var(--text-primary);">Rp 2,000,000</strong>
+                    </span>
+                </div>
+                <p style="text-align: center; margin-top: 0.5rem; color: var(--text-muted); font-size: 0.875rem;">
+                    <span id="modal-supporter-count">0</span> supporters ❤️
+                </p>
+            </div>
+
+            <!-- Donation Purpose & Perks (Collapsible/Tabs could be better but sticking to simple stack) -->
+            <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                <h4 style="color: var(--text-primary); margin-bottom: 0.75rem; font-size: 0.95rem;">🎯 Tujuan Donasi:
+                </h4>
+                <ul
+                    style="list-style: none; padding: 0; margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.8;">
+                    <li>✅ Cover biaya hosting & server (Rp 500k/bulan)</li>
+                    <li>✅ Upgrade AI fitur</li>
+                    <li>✅ Tetap gratis untuk semua user</li>
+                </ul>
+            </div>
+
+            <!-- Donation Tier Selection -->
+            <div style="margin-bottom: 1.5rem;">
+                <h4 style="color: var(--text-primary); margin-bottom: 0.75rem; font-size: 0.95rem; text-align: center;">
+                    💰 Pilih Jumlah Donasi (Opsional)
+                </h4>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 1rem;">
+                    <button onclick="selectDonationTier(50000)" class="donation-tier-btn"
+                        style="padding: 0.75rem; background: var(--bg-secondary); border: 2px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                        Rp 50,000
+                    </button>
+                    <button onclick="selectDonationTier(100000)" class="donation-tier-btn"
+                        style="padding: 0.75rem; background: var(--bg-secondary); border: 2px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                        Rp 100,000
+                        <div style="font-size: 0.7rem; color: #10b981;">⭐ Supporter</div>
+                    </button>
+                    <button onclick="selectDonationTier(250000)" class="donation-tier-btn"
+                        style="padding: 0.75rem; background: var(--bg-secondary); border: 2px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                        Rp 250,000
+                        <div style="font-size: 0.7rem; color: #10b981;">⭐ Supporter</div>
+                    </button>
+                    <button onclick="selectDonationTier(500000)" class="donation-tier-btn"
+                        style="padding: 0.75rem; background: var(--bg-secondary); border: 2px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                        Rp 500,000
+                        <div style="font-size: 0.7rem; color: #10b981;">⭐ Supporter</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <button onclick="proceedWithDonation()"
+                    style="padding: 1rem; background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                    <i class="fas fa-heart"></i> Donasi & Daftar
+                </button>
+                <button onclick="proceedRegistration()"
+                    style="padding: 1rem; background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 8px; font-weight: 600; cursor: pointer;">
+                    <i class="fas fa-user-plus"></i> Langsung Daftar (Gratis)
+                </button>
+            </div>
+        </div>
+
+        <!-- PAYMENT DISPLAY SECTION (Hidden initially) -->
+        <div id="payment-display-section" style="display: none; text-align: center;">
+            <h3 style="color: var(--text-primary); margin-bottom: 1rem;">
+                <i class="fas fa-qrcode"></i> Scan QRIS
+            </h3>
+
+            <div
+                style="background: white; padding: 1rem; border-radius: 8px; display: inline-block; margin-bottom: 1rem;">
+                <div id="qr-code-container"></div>
+            </div>
+
+            <div style="margin-bottom: 1.5rem; color: var(--text-secondary); font-size: 0.9rem;">
+                <p>Total Pembayaran: <strong id="payment-total"
+                        style="color: var(--text-primary); font-size: 1.1rem;">Rp
+                        0</strong></p>
+                <p style="font-size: 0.8rem; margin-top: 0.5rem;">Order ID: <span id="payment-order-id"></span></p>
+                <p style="font-size: 0.8rem;">Expired: <span id="payment-expired"></span></p>
+            </div>
+
+            <div
+                style="background: rgba(16, 185, 129, 0.1); padding: 1rem; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3); margin-bottom: 1rem;">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; color: #10b981;">
+                    <i class="fas fa-sync fa-spin"></i>
+                    <span>Menunggu pembayaran...</span>
+                </div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                    Otomatis terverifikasi setelah scan. Jangan tutup halaman ini.
+                </p>
+            </div>
+
+            <button onclick="hidePaymentSection()"
+                style="background: none; border: none; color: var(--text-muted); font-size: 0.85rem; cursor: pointer; text-decoration: underline;">
+                <i class="fas fa-arrow-left"></i> Kembali / Ganti Jumlah
+            </button>
+        </div>
+
+        <p style="text-align: center; margin-top: 1rem; font-size: 0.75rem; color: var(--text-muted);">
+            Donasi bersifat sukarela. Aplikasi tetap gratis tanpa donasi.
+        </p>
+    </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="/static/js/registration_modal.js"></script>

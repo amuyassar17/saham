@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block title %}Glosarium Trading - IDX Trading System{% endblock %}
+
+{% block content %}
+<style>
+    .glossary-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .search-box {
+        position: relative;
+        max-width: 400px;
+        flex: 1;
+    }
+
+    .search-box input {
+        width: 100%;
+        padding: 0.75rem 1rem 0.75rem 2.5rem;
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        color: var(--text-primary);
+        font-size: 1rem;
+    }
+
+    .search-box i {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+    }
+
+    .category-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .category-tab {
+        padding: 0.5rem 1rem;
+        background: var(--bg-input);
+        border: none;
+        border-radius: var(--radius-md);
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .category-tab.active {
+        background: var(--accent-blue);
+        color: white;
+    }
+
+    .glossary-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .glossary-item {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 1.25rem;
+        transition: all 0.2s;
+    }
+
+    .glossary-item:hover {
+        border-color: var(--accent-blue);
+    }
+
+    .glossary-term {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--accent-blue);
+        margin-bottom: 0.5rem;
+    }
+
+    .glossary-definition {
+        color: var(--text-secondary);
+        line-height: 1.6;
+        margin-bottom: 0.75rem;
+    }
+
+    .glossary-example {
+        background: var(--bg-input);
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-sm);
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        border-left: 3px solid var(--accent-blue);
+    }
+
+    .glossary-example strong {
+        color: var(--text-secondary);
+    }
+
+    .category-badge {
+        display: inline-block;
+        padding: 0.2rem 0.5rem;
+        background: var(--bg-input);
+        border-radius: 3px;
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: var(--text-muted);
+    }
+
+    .stats-bar {
+        display: flex;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+    }
+</style>
+
+<div class="glossary-header">
+    <div>
+        <h1 style="font-size: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fas fa-book" style="color: var(--accent-blue);"></i>
+            Glosarium Trading
+        </h1>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">Kamus lengkap istilah-istilah trading saham</p>
+    </div>
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="search-input" placeholder="Cari istilah..." oninput="searchTerms()">
+    </div>
+</div>
+
+<div class="stats-bar" id="stats-bar">
+    <span><i class="fas fa-list"></i> <span id="total-count">0</span> Istilah</span>
+    <span><i class="fas fa-filter"></i> <span id="filtered-count">0</span> Ditampilkan</span>
+</div>
+
+<div class="category-tabs" id="category-tabs">
+    <button class="category-tab active" onclick="filterCategory('all')">Semua</button>
+</div>
+
+<div class="glossary-list" id="glossary-list">
+    <div class="empty-state">
+        <i class="fas fa-spinner fa-spin" style="font-size: 2rem;"></i>
+        <p>Memuat data...</p>
+    </div>
+</div>
+
+<script>
+    let allTerms = [];
+    let categories = [];
+    let currentCategory = 'all';
+
+    async function loadGlossary() {
+        try {
+            const res = await fetch('/static/data/glossary.json');
+            const data = await res.json();
+
+            allTerms = data.terms;
+            categories = data.categories;
+
+            document.getElementById('total-count').textContent = allTerms.length;
+
+            // Render category tabs
+            const tabsHtml = `
+                <button class="category-tab active" onclick="filterCategory('all')">Semua</button>
+                ${categories.map(cat => `
+                    <button class="category-tab" onclick="filterCategory('${cat.id}')">
+                        <i class="fas ${cat.icon}"></i> ${cat.name}
+                    </button>
+                `).join('')}
+            `;
+            document.getElementById('category-tabs').innerHTML = tabsHtml;
+
+            renderTerms(allTerms);
+
+        } catch (error) {
+            document.getElementById('glossary-list').innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-exclamation-triangle" style="color: var(--danger);"></i>
+                    <p>Error loading glossary</p>
+                </div>
+            `;
+        }
+    }
+
+    function renderTerms(terms) {
+        const container = document.getElementById('glossary-list');
+        document.getElementById('filtered-count').textContent = terms.length;
+
+        if (terms.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-search"></i>
+                    <p>Tidak ditemukan istilah yang cocok</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = terms.map(term => `
+            <div class="glossary-item">
+                <span class="category-badge">${getCategoryName(term.category)}</span>
+                <div class="glossary-term">${term.term}</div>
+                <div class="glossary-definition">${term.definition}</div>
+                ${term.example ? `
+                    <div class="glossary-example">
+                        <strong>Contoh:</strong> ${term.example}
+                    </div>
+                ` : ''}
+            </div>
+        `).join('');
+    }
+
+    function getCategoryName(categoryId) {
+        const cat = categories.find(c => c.id === categoryId);
+        return cat ? cat.name : categoryId;
+    }
+
+    function filterCategory(category) {
+        currentCategory = category;
+
+        // Update active tab
+        document.querySelectorAll('.category-tab').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        event.target.classList.add('active');
+
+        // Filter and render
+        applyFilters();
+    }
+
+    function searchTerms() {
+        applyFilters();
+    }
+
+    function applyFilters() {
+        const searchQuery = document.getElementById('search-input').value.toLowerCase();
+
+        let filtered = allTerms;
+
+        // Filter by category
+        if (currentCategory !== 'all') {
+            filtered = filtered.filter(t => t.category === currentCategory);
+        }
+
+        // Filter by search
+        if (searchQuery) {
+            filtered = filtered.filter(t =>
+                t.term.toLowerCase().includes(searchQuery) ||
+                t.definition.toLowerCase().includes(searchQuery)
+            );
+        }
+
+        renderTerms(filtered);
+    }
+
+    document.addEventListener('DOMContentLoaded', loadGlossary);
+</script>
+{% endblock %}

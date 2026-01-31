@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+
+{% block title %}{{ tutorial.title }} - IDX Trading System{% endblock %}
+
+{% block content %}
+<style>
+    .tutorial-header {
+        margin-bottom: 2rem;
+    }
+
+    .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        margin-bottom: 1rem;
+    }
+
+    .breadcrumb a {
+        color: var(--accent-blue);
+    }
+
+    .tutorial-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+    }
+
+    .tutorial-meta {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+    }
+
+    .tutorial-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .tutorial-badge.pemula {
+        background: rgba(16, 185, 129, 0.2);
+        color: #10b981;
+    }
+
+    .tutorial-badge.menengah {
+        background: rgba(245, 158, 11, 0.2);
+        color: #f59e0b;
+    }
+
+    .tutorial-cover {
+        width: 100%;
+        max-height: 350px;
+        object-fit: cover;
+        border-radius: var(--radius-lg);
+        margin-bottom: 2rem;
+    }
+
+    .tutorial-content {
+        display: grid;
+        grid-template-columns: 1fr 280px;
+        gap: 2rem;
+    }
+
+    @media (max-width: 900px) {
+        .tutorial-content {
+            grid-template-columns: 1fr;
+        }
+
+        .tutorial-toc {
+            order: -1;
+        }
+    }
+
+    .tutorial-body {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 2rem;
+    }
+
+    .tutorial-section {
+        margin-bottom: 2rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .tutorial-section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--accent-blue);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .section-title .num {
+        width: 28px;
+        height: 28px;
+        background: var(--accent-blue);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+    }
+
+    .section-content {
+        color: var(--text-secondary);
+        line-height: 1.8;
+        font-size: 1rem;
+    }
+
+    .section-content strong {
+        color: var(--text-primary);
+    }
+
+    .section-content p {
+        margin-bottom: 1rem;
+    }
+
+    .section-content p:last-child {
+        margin-bottom: 0;
+    }
+
+    .tutorial-toc {
+        position: sticky;
+        top: 2rem;
+    }
+
+    .toc-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 1.25rem;
+    }
+
+    .toc-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        margin-bottom: 1rem;
+        text-transform: uppercase;
+    }
+
+    .toc-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .toc-list li {
+        margin-bottom: 0.5rem;
+    }
+
+    .toc-list a {
+        display: block;
+        padding: 0.5rem 0.75rem;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        border-radius: var(--radius-sm);
+        transition: all 0.2s;
+    }
+
+    .toc-list a:hover {
+        background: var(--bg-input);
+        color: var(--text-primary);
+    }
+
+    .nav-buttons {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 2rem;
+        gap: 1rem;
+    }
+
+    .nav-btn {
+        padding: 0.75rem 1.5rem;
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        color: var(--text-primary);
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+        background: var(--accent-blue);
+        border-color: var(--accent-blue);
+    }
+</style>
+
+<div class="tutorial-header">
+    <div class="breadcrumb">
+        <a href="{{ url_for('education') }}">Edukasi</a>
+        <i class="fas fa-chevron-right"></i>
+        <a href="{{ url_for('education_tutorials') }}">Tutorial</a>
+        <i class="fas fa-chevron-right"></i>
+        <span>{{ tutorial.title }}</span>
+    </div>
+    <h1 class="tutorial-title">{{ tutorial.title }}</h1>
+    <div class="tutorial-meta">
+        <span class="tutorial-badge {{ tutorial.difficulty }}">{{ tutorial.difficulty }}</span>
+        <span><i class="fas fa-clock"></i> {{ tutorial.duration }}</span>
+        <span><i class="fas fa-list"></i> {{ tutorial.sections|length }} Bagian</span>
+    </div>
+</div>
+
+{% if tutorial.image %}
+<img src="{{ tutorial.image }}" alt="{{ tutorial.title }}" class="tutorial-cover" onerror="this.style.display='none'">
+{% endif %}
+
+<div class="tutorial-content">
+    <div class="tutorial-body">
+        {% for section in tutorial.sections %}
+        <div class="tutorial-section" id="section-{{ loop.index }}">
+            <div class="section-title">
+                <span class="num">{{ loop.index }}</span>
+                {{ section.title }}
+            </div>
+            <div class="section-content" data-content="{{ section.content | e }}"></div>
+        </div>
+        {% endfor %}
+
+        <div class="nav-buttons">
+            <a href="{{ url_for('education_tutorials') }}" class="nav-btn">
+                <i class="fas fa-arrow-left"></i> Kembali ke Tutorial
+            </a>
+            <a href="{{ url_for('education_quiz') }}" class="nav-btn">
+                Uji Pengetahuan <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="tutorial-toc">
+        <div class="toc-card">
+            <div class="toc-title">Daftar Isi</div>
+            <ul class="toc-list">
+                {% for section in tutorial.sections %}
+                <li>
+                    <a href="#section-{{ loop.index }}">{{ loop.index }}. {{ section.title }}</a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Parse markdown-like content to HTML
+    function parseContent(text) {
+        // Split by double newlines for paragraphs
+        let paragraphs = text.split('\n\n');
+
+        return paragraphs.map(p => {
+            // Convert **text** to <strong>text</strong>
+            p = p.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+            // Convert single newlines to <br>
+            p = p.replace(/\n/g, '<br>');
+            return '<p>' + p + '</p>';
+        }).join('');
+    }
+
+    // Render all section contents
+    document.querySelectorAll('.section-content').forEach(el => {
+        const content = el.getAttribute('data-content');
+        if (content) {
+            el.innerHTML = parseContent(content);
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,17 @@
+# HTTP Proxies (Free - untuk testing)
+# Format: ip:port atau protocol://ip:port
+# Atau dengan auth: username:password@ip:port
+
+# Contoh proxy gratis Indonesia (ganti dengan proxy yang valid)
+# 103.152.112.162:80
+# 103.167.134.31:80
+
+# Contoh proxy dengan authentication
+# http://username:password@proxy.example.com:8080
+
+# SOCKS5 proxy
+# socks5://103.152.112.162:1080
+
+# Paid proxy services (uncomment dan isi jika menggunakan)
+# Bright Data, Oxylabs, SmartProxy, dll
+# http://customer-USERNAME:PASSWORD@proxy.provider.com:PORT

@@ -1,0 +1,200 @@
+{
+    "quizzes": [
+        {
+            "id": "quiz-dasar",
+            "title": "Quiz Dasar Trading",
+            "description": "Test pengetahuan dasar tentang trading saham.",
+            "difficulty": "pemula",
+            "questions": [
+                {
+                    "id": 1,
+                    "question": "Berapa lembar saham dalam 1 lot di Bursa Efek Indonesia?",
+                    "options": [
+                        "10 lembar",
+                        "50 lembar",
+                        "100 lembar",
+                        "500 lembar"
+                    ],
+                    "correct": 2,
+                    "explanation": "Di BEI, 1 lot = 100 lembar saham. Ini adalah satuan minimum pembelian saham."
+                },
+                {
+                    "id": 2,
+                    "question": "Apa kepanjangan dari RSI?",
+                    "options": [
+                        "Real Stock Index",
+                        "Relative Strength Index",
+                        "Return Stock Investment",
+                        "Risk Safety Index"
+                    ],
+                    "correct": 1,
+                    "explanation": "RSI adalah Relative Strength Index, indikator momentum yang mengukur kekuatan pergerakan harga."
+                },
+                {
+                    "id": 3,
+                    "question": "Candlestick berwarna hijau/putih menunjukkan:",
+                    "options": [
+                        "Harga turun",
+                        "Harga naik",
+                        "Harga tidak berubah",
+                        "Volume tinggi"
+                    ],
+                    "correct": 1,
+                    "explanation": "Candlestick hijau/putih berarti harga penutupan lebih tinggi dari harga pembukaan (bullish)."
+                },
+                {
+                    "id": 4,
+                    "question": "Apa yang dimaksud dengan 'Support' dalam analisis teknikal?",
+                    "options": [
+                        "Level harga tertinggi",
+                        "Level di mana harga cenderung berhenti turun",
+                        "Indikator volume",
+                        "Rasio fundamental"
+                    ],
+                    "correct": 1,
+                    "explanation": "Support adalah level harga di mana demand cukup kuat untuk menghentikan penurunan, seperti 'lantai'."
+                },
+                {
+                    "id": 5,
+                    "question": "PER (Price to Earning Ratio) yang rendah biasanya menunjukkan:",
+                    "options": [
+                        "Saham overvalued",
+                        "Saham mungkin undervalued",
+                        "Perusahaan rugi",
+                        "Volume rendah"
+                    ],
+                    "correct": 1,
+                    "explanation": "PER rendah bisa mengindikasikan saham dijual di bawah nilai wajarnya (undervalued), namun perlu analisis lebih lanjut."
+                },
+                {
+                    "id": 6,
+                    "question": "Berapa batas maksimal kenaikan harga saham per hari (ARA) untuk saham dengan harga Rp 1.000?",
+                    "options": [
+                        "10%",
+                        "20%",
+                        "25%",
+                        "35%"
+                    ],
+                    "correct": 3,
+                    "explanation": "Untuk saham dengan harga 200-5000, batas ARA adalah 35%. Jadi saham 1000 bisa naik maksimal ke 1350."
+                },
+                {
+                    "id": 7,
+                    "question": "Stop loss digunakan untuk:",
+                    "options": [
+                        "Memaksimalkan keuntungan",
+                        "Membatasi kerugian",
+                        "Menambah posisi",
+                        "Analisis fundamental"
+                    ],
+                    "correct": 1,
+                    "explanation": "Stop loss adalah order untuk menjual otomatis saat harga turun ke level tertentu, untuk membatasi kerugian."
+                },
+                {
+                    "id": 8,
+                    "question": "Apa yang dimaksud dengan 'Blue Chip'?",
+                    "options": [
+                        "Saham gorengan",
+                        "Saham perusahaan besar dengan fundamental kuat",
+                        "Saham baru IPO",
+                        "Saham luar negeri"
+                    ],
+                    "correct": 1,
+                    "explanation": "Blue chip adalah saham perusahaan besar dengan kapitalisasi tinggi, likuiditas baik, dan track record solid. Contoh: BBCA, BBRI, TLKM."
+                },
+                {
+                    "id": 9,
+                    "question": "RSI di atas 70 menunjukkan kondisi:",
+                    "options": [
+                        "Oversold",
+                        "Overbought",
+                        "Netral",
+                        "Bearish divergence"
+                    ],
+                    "correct": 1,
+                    "explanation": "RSI > 70 menunjukkan kondisi overbought, artinya harga sudah naik terlalu cepat dan berpotensi koreksi."
+                },
+                {
+                    "id": 10,
+                    "question": "Risk Reward Ratio 1:2 artinya:",
+                    "options": [
+                        "Risiko 2x lebih besar dari profit",
+                        "Profit 2x lebih besar dari risiko",
+                        "Sama besar",
+                        "Tidak ada risiko"
+                    ],
+                    "correct": 1,
+                    "explanation": "RR 1:2 berarti target profit 2x lebih besar dari stop loss. Contoh: SL 50 poin, TP 100 poin."
+                }
+            ]
+        },
+        {
+            "id": "quiz-teknikal",
+            "title": "Quiz Analisis Teknikal",
+            "description": "Test pemahaman analisis teknikal dan pola chart.",
+            "difficulty": "menengah",
+            "questions": [
+                {
+                    "id": 1,
+                    "question": "Pola candlestick 'Hammer' biasanya muncul di:",
+                    "options": [
+                        "Puncak uptrend",
+                        "Dasar downtrend",
+                        "Sideways",
+                        "Gap up"
+                    ],
+                    "correct": 1,
+                    "explanation": "Hammer adalah pola reversal bullish yang muncul di dasar downtrend, menandakan potensi pembalikan arah ke atas."
+                },
+                {
+                    "id": 2,
+                    "question": "Golden Cross terjadi ketika:",
+                    "options": [
+                        "MA pendek memotong MA panjang dari bawah",
+                        "MA pendek memotong MA panjang dari atas",
+                        "RSI menyentuh 50",
+                        "Volume melebihi rata-rata"
+                    ],
+                    "correct": 0,
+                    "explanation": "Golden Cross adalah sinyal bullish ketika MA jangka pendek (misal MA50) memotong MA jangka panjang (misal MA200) dari bawah ke atas."
+                },
+                {
+                    "id": 3,
+                    "question": "Bearish Divergence pada RSI menunjukkan:",
+                    "options": [
+                        "Harga akan naik kuat",
+                        "Potensi reversal turun",
+                        "Trend akan berlanjut",
+                        "Volume meningkat"
+                    ],
+                    "correct": 1,
+                    "explanation": "Bearish divergence terjadi ketika harga membuat higher high tapi RSI membuat lower high - sinyal potensi reversal turun."
+                },
+                {
+                    "id": 4,
+                    "question": "Bollinger Bands melebar saat:",
+                    "options": [
+                        "Volatilitas rendah",
+                        "Volatilitas tinggi",
+                        "Volume rendah",
+                        "Trend sideways"
+                    ],
+                    "correct": 1,
+                    "explanation": "Bollinger Bands melebar saat volatilitas tinggi dan menyempit saat volatilitas rendah (squeeze)."
+                },
+                {
+                    "id": 5,
+                    "question": "Ketika resistance berhasil ditembus, level tersebut berubah menjadi:",
+                    "options": [
+                        "Resistance baru",
+                        "Support",
+                        "Pivot point",
+                        "Gap"
+                    ],
+                    "correct": 1,
+                    "explanation": "Ini disebut role reversal - resistance yang ditembus berubah menjadi support, dan sebaliknya."
+                }
+            ]
+        }
+    ]
+}

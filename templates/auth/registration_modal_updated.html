@@ -1,0 +1,116 @@
+<!-- Replace lines 444-518 in register.html with this content -->
+
+<!-- Registration Donation Modal -->
+<div id="registrationModal" class="modal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeRegistrationModal()">
+            <i class="fas fa-times"></i>
+        </button>
+
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+            <i class="fas fa-heart" style="font-size: 3rem; color: #10b981;"></i>
+            <h2 style="color: var(--text-primary); font-size: 1.5rem; margin-top: 1rem; margin-bottom: 0.5rem;">
+                Selamat Datang di IDX Trading!
+            </h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                Aplikasi ini 100% gratis selamanya
+            </p>
+        </div>
+
+        <!-- Progress Section -->
+        <div style="margin-bottom: 1.5rem;">
+            <h3 style="color: var(--text-primary); font-size: 1rem; margin-bottom: 1rem;">
+                📊 Progress Donasi Bulan Ini
+            </h3>
+            <div class="progress-bar-container">
+                <div id="modal-progress-bar" class="progress-bar-fill" style="width: 0%;">0%</div>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: 0.5rem; font-size: 0.875rem;">
+                <span style="color: var(--text-secondary);">
+                    Terkumpul: <strong id="modal-collected" style="color: #10b981;">Rp 0</strong>
+                </span>
+                <span style="color: var(--text-secondary);">
+                    Target: <strong style="color: var(--text-primary);">Rp 2,000,000</strong>
+                </span>
+            </div>
+            <p style="text-align: center; margin-top: 0.5rem; color: var(--text-muted); font-size: 0.875rem;">
+                <span id="modal-supporter-count">0</span> supporters ❤️
+            </p>
+        </div>
+
+        <!-- Donation Purpose -->
+        <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+            <h4 style="color: var(--text-primary); margin-bottom: 0.75rem; font-size: 0.95rem;">🎯 Tujuan Donasi:</h4>
+            <ul
+                style="list-style: none; padding: 0; margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.8;">
+                <li>✅ Cover biaya hosting & server (Rp 500k/bulan)</li>
+                <li>✅ Upgrade AI API untuk analisis lebih baik</li>
+                <li>✅ Pengembangan fitur baru</li>
+                <li>✅ Tetap gratis untuk semua user</li>
+            </ul>
+        </div>
+
+        <!-- Supporter Perks -->
+        <div
+            style="background: rgba(139, 92, 246, 0.1); padding: 1rem; border-radius: 8px; border: 1px solid rgba(139, 92, 246, 0.3); margin-bottom: 1.5rem;">
+            <h4 style="color: var(--text-primary); margin-bottom: 0.75rem; font-size: 0.95rem;">🎁 Perks Supporter (≥ Rp
+                100k):</h4>
+            <ul
+                style="list-style: none; padding: 0; margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.8;">
+                <li>⭐ Badge Supporter di profile</li>
+                <li>⭐ 200 AI requests/hari (dari 50)</li>
+                <li>⭐ Priority support</li>
+                <li>⭐ Early access fitur baru</li>
+            </ul>
+        </div>
+
+        <!-- Donation Tier Selection -->
+        <div style="margin-bottom: 1.5rem;">
+            <h4 style="color: var(--text-primary); margin-bottom: 0.75rem; font-size: 0.95rem; text-align: center;">
+                💰 Pilih Jumlah Donasi (Opsional)
+            </h4>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 1rem;">
+                <button onclick="selectDonationTier(50000)" class="donation-tier-btn"
+                    style="padding: 0.75rem; background: var(--bg-secondary); border: 2px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                    Rp 50,000
+                </button>
+                <button onclick="selectDonationTier(100000)" class="donation-tier-btn"
+                    style="padding: 0.75rem; background: var(--bg-secondary); border: 2px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                    Rp 100,000
+                    <div style="font-size: 0.7rem; color: #10b981;">⭐ Supporter</div>
+                </button>
+                <button onclick="selectDonationTier(250000)" class="donation-tier-btn"
+                    style="padding: 0.75rem; background: var(--bg-secondary); border: 2px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                    Rp 250,000
+                    <div style="font-size: 0.7rem; color: #10b981;">⭐ Supporter</div>
+                </button>
+                <button onclick="selectDonationTier(500000)" class="donation-tier-btn"
+                    style="padding: 0.75rem; background: var(--bg-secondary); border: 2px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                    Rp 500,000
+                    <div style="font-size: 0.7rem; color: #10b981;">⭐ Supporter</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            <button onclick="proceedWithDonation()"
+                style="padding: 1rem; background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                <i class="fas fa-heart"></i> Donasi & Daftar
+            </button>
+            <button onclick="proceedRegistration()"
+                style="padding: 1rem; background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 8px; font-weight: 600; cursor: pointer;">
+                <i class="fas fa-user-plus"></i> Langsung Daftar (Gratis)
+            </button>
+        </div>
+
+        <p style="text-align: center; margin-top: 1rem; font-size: 0.75rem; color: var(--text-muted);">
+            Donasi bersifat sukarela. Aplikasi tetap gratis tanpa donasi.
+        </p>
+    </div>
+</div>
+
+<script src="/static/js/registration_modal.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+
+{% block title %}Day Trading - IDX Trading System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-bolt" style="color: var(--accent-gold);"></i>
+            Day Trading
+        </h1>
+        <p class="page-subtitle">Top 3 rekomendasi saham untuk trading harian</p>
+    </div>
+    <div class="header-actions">
+        <button class="btn btn-secondary" onclick="refreshData()">
+            <i class="fas fa-sync-alt"></i>
+            Refresh
+        </button>
+    </div>
+</div>
+
+<!-- Market Status Banner -->
+<div id="market-status-banner" class="card mb-4"
+    style="display: none; background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(245, 158, 11, 0.05)); border-color: var(--warning);">
+    <div class="flex gap-3">
+        <i class="fas fa-clock" style="color: var(--warning); font-size: 1.5rem;"></i>
+        <div>
+            <strong id="market-status-title" style="color: var(--warning);">Pasar Belum Buka</strong>
+            <p id="market-status-message" style="margin-top: 0.25rem; color: var(--text-secondary);">
+                Data yang ditampilkan adalah dari hari perdagangan terakhir.
+            </p>
+        </div>
+        <div style="margin-left: auto; text-align: right;">
+            <span style="font-size: 0.8rem; color: var(--text-muted);">Waktu Saat Ini</span>
+            <div id="current-time" style="font-size: 1.25rem; font-weight: bold; color: var(--text-primary);">--:-- WIB
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Info Banner -->
+<div class="card mb-4"
+    style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1)); border-color: var(--accent-blue);">
+    <div class="flex gap-3">
+        <i class="fas fa-info-circle" style="color: var(--accent-blue); font-size: 1.5rem;"></i>
+        <div>
+            <strong>Strategi Day Trading</strong>
+            <p style="margin-top: 0.25rem; color: var(--text-secondary);">
+                Entry: <strong>09:30 - 11:00 WIB</strong> | Exit: <strong>15:00 - 15:30 WIB</strong><br>
+                Stop Loss: 3% | Take Profit: 5% | Min Volume: 1 Juta
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Recommendations Grid -->
+<div class="grid grid-cols-3 mb-4" id="recommendations-grid">
+    <div class="loading" style="grid-column: span 3;">
+        <div class="spinner"></div>
+    </div>
+</div>
+
+<!-- Detailed Table -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-table"></i>
+            Detail Rekomendasi
+        </h3>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Saham</th>
+                    <th>Harga</th>
+                    <th>Entry</th>
+                    <th>Take Profit</th>
+                    <th>Stop Loss</th>
+                    <th>R:R</th>
+                    <th>Strength</th>
+                    <th>Indikator</th>
+                </tr>
+            </thead>
+            <tbody id="recommendations-table">
+                <tr>
+                    <td colspan="9" class="text-center">Loading...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Tips Section -->
+<div class="grid grid-cols-3 mt-4">
+    <div class="card">
+        <h4 style="color: var(--success); margin-bottom: 0.75rem;">
+            <i class="fas fa-check-circle"></i> Entry Rules
+        </h4>
+        <ul style="color: var(--text-secondary); font-size: 0.875rem; padding-left: 1.25rem;">
+            <li>Tunggu konfirmasi volume di 15 menit pertama</li>
+            <li>Entry saat harga mendekati level entry</li>
+            <li>Jangan entry jika gap terlalu besar (>3%)</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h4 style="color: var(--warning); margin-bottom: 0.75rem;">
+            <i class="fas fa-exclamation-circle"></i> Risk Management
+        </h4>
+        <ul style="color: var(--text-secondary); font-size: 0.875rem; padding-left: 1.25rem;">
+            <li>Max 20% portfolio per posisi</li>
+            <li>Gunakan stop loss tanpa kompromi</li>
+            <li>Cut loss jika sinyal berubah</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h4 style="color: var(--danger); margin-bottom: 0.75rem;">
+            <i class="fas fa-times-circle"></i> Hindari
+        </h4>
+        <ul style="color: var(--text-secondary); font-size: 0.875rem; padding-left: 1.25rem;">
+            <li>Trading saat news besar (FOMC, BI Rate)</li>
+            <li>Saham suspend atau dalam ARA/ARB</li>
+            <li>Averaging down di posisi loss</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    async function loadRecommendations() {
+        const grid = document.getElementById('recommendations-grid');
+        const table = document.getElementById('recommendations-table');
+
+        grid.innerHTML = '<div class="loading" style="grid-column: span 3;"><div class="spinner"></div></div>';
+
+        const data = await fetchAPI('/api/recommendations/day-trading');
+
+        if (!data || !data.recommendations || data.recommendations.length === 0) {
+            grid.innerHTML = `
+            <div class="empty-state" style="grid-column: span 3;">
+                <i class="fas fa-search"></i>
+                <h3>Tidak Ada Sinyal Day Trading</h3>
+                <p>Belum ada saham yang memenuhi kriteria saat ini.<br>Coba lagi nanti atau gunakan strategi lain.</p>
+            </div>
+        `;
+            table.innerHTML = '<tr><td colspan="9" class="text-center text-muted">Tidak ada data</td></tr>';
+            return;
+        }
+
+        // Render cards
+        grid.innerHTML = data.recommendations.map((rec, index) => `
+        <div class="card animate-fade-in" style="animation-delay: ${index * 0.1}s; position: relative; overflow: hidden;">
+            <div style="position: absolute; top: 0; right: 0; width: 60px; height: 60px; background: linear-gradient(135deg, ${index === 0 ? 'var(--accent-gold)' : index === 1 ? 'var(--primary-300)' : 'var(--accent-purple)'}, transparent); opacity: 0.3;"></div>
+            
+            <div class="flex flex-between items-center mb-3">
+                <div>
+                    <span style="font-size: 0.75rem; padding: 0.25rem 0.5rem; background: var(--bg-input); border-radius: var(--radius-sm);">#${index + 1}</span>
+                </div>
+                <span class="recommendation-badge buy">${rec.signal_type}</span>
+            </div>
+            
+            <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">${rec.symbol}</h2>
+            
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+                <span style="font-size: 1.25rem; color: var(--accent-blue);">
+                    Rp ${rec.current_price?.toLocaleString() || '-'}
+                </span>
+                ${rec.vwap ? `
+                <span style="font-size: 0.7rem; padding: 0.2rem 0.4rem; background: ${rec.vwap.price_vs_vwap === 'above' ? 'rgba(34, 197, 94, 0.2)' : 'rgba(239, 68, 68, 0.2)'}; border: 1px solid ${rec.vwap.price_vs_vwap === 'above' ? 'rgba(34, 197, 94, 0.5)' : 'rgba(239, 68, 68, 0.5)'}; border-radius: 3px; color: ${rec.vwap.price_vs_vwap === 'above' ? '#22c55e' : '#ef4444'};">
+                    ${rec.vwap.price_vs_vwap === 'above' ? '↑' : '↓'} VWAP
+                </span>
+                ` : ''}
+            </div>
+            
+            <div class="recommendation-prices">
+                <div class="price-item">
+                    <div class="price-label">Entry</div>
+                    <div class="price-value entry font-mono">Rp ${rec.entry_price?.toLocaleString() || '-'}</div>
+                </div>
+                <div class="price-item">
+                    <div class="price-label">TP (+${rec.tp_pct || 5}%)</div>
+                    <div class="price-value tp font-mono">Rp ${rec.take_profit?.toLocaleString() || '-'}</div>
+                </div>
+                <div class="price-item">
+                    <div class="price-label">SL (-${rec.sl_pct || 3}%)</div>
+                    <div class="price-value sl font-mono">Rp ${rec.stop_loss?.toLocaleString() || '-'}</div>
+                </div>
+            </div>
+            
+            <!-- Trailing Stop Section -->
+            ${rec.trailing_stop_enabled ? `
+            <div style="margin-top: 0.75rem; padding: 0.5rem; background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.3); border-radius: var(--radius-sm);">
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                    <i class="fas fa-arrow-trend-up" style="color: #a78bfa; font-size: 0.75rem;"></i>
+                    <span style="font-size: 0.75rem; font-weight: 600; color: #a78bfa;">Trailing Stop</span>
+                </div>
+                <div style="font-size: 0.7rem; color: var(--text-secondary);">
+                    Aktif di <strong>Rp ${rec.trailing_activation_price?.toLocaleString()}</strong> (+${rec.trailing_activation_pct}%), trail ${rec.trailing_trail_pct}%
+                </div>
+            </div>
+            ` : ''}
+            
+            <div class="mt-3">
+                <div class="flex flex-between items-center mb-1">
+                    <span style="font-size: 0.875rem;">Strength</span>
+                    <span class="font-bold">${rec.strength}%</span>
+                </div>
+                <div class="strength-bar">
+                    <div class="strength-fill ${rec.strength >= 70 ? 'high' : rec.strength >= 50 ? 'medium' : 'low'}" 
+                         style="width: ${rec.strength}%;"></div>
+                </div>
+            </div>
+            
+            <div class="mt-3" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                ${(rec.indicators_used || []).slice(0, 3).map(ind => `
+                    <span class="indicator-badge bullish">${ind.split(' ')[0]}</span>
+                `).join('')}
+            </div>
+            
+            <a href="/stock/${rec.symbol}" class="btn btn-primary mt-3" style="width: 100%;">
+                <i class="fas fa-chart-line"></i>
+                Lihat Detail
+            </a>
+        </div>
+    `).join('');
+
+        // Render table
+        table.innerHTML = data.recommendations.map((rec, index) => `
+        <tr>
+            <td><span style="padding: 0.25rem 0.5rem; background: var(--bg-input); border-radius: var(--radius-sm);">#${index + 1}</span></td>
+            <td><strong>${rec.symbol}</strong></td>
+            <td class="table-price">Rp ${rec.current_price?.toLocaleString() || '-'}</td>
+            <td class="table-price" style="color: var(--accent-blue);">Rp ${rec.entry_price?.toLocaleString() || '-'}</td>
+            <td class="table-price" style="color: var(--success);">Rp ${rec.take_profit?.toLocaleString() || '-'}</td>
+            <td class="table-price" style="color: var(--danger);">Rp ${rec.stop_loss?.toLocaleString() || '-'}</td>
+            <td>1:${rec.risk_reward_ratio || '-'}</td>
+            <td>
+                <div class="flex items-center gap-2">
+                    <div class="strength-bar" style="width: 60px;">
+                        <div class="strength-fill ${rec.strength >= 70 ? 'high' : rec.strength >= 50 ? 'medium' : 'low'}" 
+                             style="width: ${rec.strength}%;"></div>
+                    </div>
+                    <span>${rec.strength}%</span>
+                </div>
+            </td>
+            <td>
+                ${(rec.indicators_used || []).slice(0, 2).map(ind => `
+                    <span class="indicator-badge bullish" style="margin-right: 0.25rem;">${ind.split(' ')[0]}</span>
+                `).join('')}
+            </td>
+        </tr>
+    `).join('');
+    }
+
+    function refreshData() {
+        showToast('Refreshing data...');
+        loadRecommendations();
+    }
+
+    async function checkMarketStatus() {
+        try {
+            const res = await fetch('/api/market-status');
+            const data = await res.json();
+
+            const banner = document.getElementById('market-status-banner');
+            const title = document.getElementById('market-status-title');
+            const message = document.getElementById('market-status-message');
+            const timeEl = document.getElementById('current-time');
+
+            timeEl.textContent = data.current_time;
+
+            if (data.status !== 'open') {
+                banner.style.display = 'block';
+
+                if (data.status === 'pre-market' || data.status === 'pre-open') {
+                    title.innerHTML = '<i class="fas fa-clock"></i> ' + data.message;
+                    message.textContent = 'Rekomendasi menggunakan data hari perdagangan terakhir. Refresh saat pasar buka untuk data terbaru.';
+                } else if (data.status === 'closed') {
+                    title.innerHTML = '<i class="fas fa-moon"></i> ' + data.message;
+                    message.textContent = 'Pasar akan buka ' + (data.next_open || 'besok') + '. Data yang ditampilkan adalah dari sesi terakhir.';
+                }
+            } else {
+                banner.style.display = 'none';
+            }
+        } catch (error) {
+            console.log('Could not check market status');
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        checkMarketStatus();
+        loadRecommendations();
+    });
+</script>
+{% endblock %}

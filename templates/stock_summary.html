@@ -1,0 +1,510 @@
+{% extends "base.html" %}
+
+{% block title %}Stock Summary - IDX Trading System{% endblock %}
+
+{% block content %}
+<style>
+    .stock-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .search-form {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    .search-form input {
+        padding: 0.75rem 1rem;
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        color: var(--text-primary);
+        width: 150px;
+        text-transform: uppercase;
+        font-size: 1.1rem;
+        font-weight: bold;
+    }
+
+    .search-form button {
+        padding: 0.75rem 1.5rem;
+        background: linear-gradient(135deg, var(--accent-blue), #1d4ed8);
+        color: white;
+        border: none;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .stock-info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .info-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 1.25rem;
+    }
+
+    .info-label {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+    }
+
+    .info-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    .info-value.positive {
+        color: var(--success);
+    }
+
+    .info-value.negative {
+        color: var(--danger);
+    }
+
+    .price-main {
+        font-size: 2.5rem;
+        font-weight: 800;
+    }
+
+    .price-change {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
+
+    .change-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .change-badge.positive {
+        background: rgba(16, 185, 129, 0.2);
+        color: var(--success);
+    }
+
+    .change-badge.negative {
+        background: rgba(239, 68, 68, 0.2);
+        color: var(--danger);
+    }
+
+    .symbol-display {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--accent-blue);
+    }
+
+    .stock-name {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin-top: 0.25rem;
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+
+    .detail-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .detail-label {
+        color: var(--text-muted);
+    }
+
+    .detail-value {
+        font-weight: 600;
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    .loading-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .loading-overlay.active {
+        display: flex;
+    }
+
+    .loading-spinner-large {
+        width: 50px;
+        height: 50px;
+        border: 4px solid var(--border-color);
+        border-top-color: var(--accent-blue);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: var(--text-muted);
+    }
+
+    /* TradingView Chart Container */
+    .tradingview-container {
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+        border: 1px solid var(--border-color);
+    }
+
+    .chart-tabs {
+        display: flex;
+        gap: 0.25rem;
+        margin-bottom: 1rem;
+    }
+
+    .chart-tab {
+        padding: 0.5rem 1rem;
+        border: none;
+        background: var(--bg-input);
+        color: var(--text-secondary);
+        cursor: pointer;
+        border-radius: var(--radius-md);
+        font-size: 0.85rem;
+        transition: all 0.2s;
+    }
+
+    .chart-tab.active {
+        background: var(--accent-blue);
+        color: white;
+    }
+
+    @media (max-width: 768px) {
+        .stock-info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .detail-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="stock-header">
+    <div>
+        <h1 style="font-size: 1.5rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fas fa-chart-line" style="color: var(--accent-blue);"></i>
+            Stock Summary
+        </h1>
+        <p style="color: var(--text-secondary); margin-top: 0.25rem;">
+            Chart by TradingView • Data from Yahoo Finance
+        </p>
+    </div>
+
+    <div class="search-form">
+        <input type="text" id="symbol-input" placeholder="BBCA" maxlength="4">
+        <button onclick="fetchStockData()">
+            <i class="fas fa-search"></i> Cek
+        </button>
+    </div>
+</div>
+
+<!-- Stock Data Display -->
+<div id="stock-data" style="display: none;">
+    <!-- Price Card -->
+    <div class="card mb-4" style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), transparent);">
+        <div
+            style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <div class="symbol-display" id="display-symbol">-</div>
+                <div class="stock-name" id="display-name">-</div>
+            </div>
+            <div style="text-align: right;">
+                <div class="price-main" id="display-price">-</div>
+                <div class="price-change">
+                    <span class="change-badge" id="display-change">-</span>
+                    <span style="color: var(--text-muted); font-size: 0.85rem;" id="display-timestamp">-</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TradingView Chart -->
+    <div class="card mb-4">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h3 style="color: var(--text-primary); margin: 0;">
+                <i class="fas fa-chart-area" style="color: var(--accent-purple);"></i>
+                TradingView Chart
+            </h3>
+            <div class="chart-tabs">
+                <button class="chart-tab active" onclick="changeInterval('D')">1D</button>
+                <button class="chart-tab" onclick="changeInterval('W')">1W</button>
+                <button class="chart-tab" onclick="changeInterval('M')">1M</button>
+                <button class="chart-tab" onclick="changeInterval('60')">1H</button>
+            </div>
+        </div>
+        <div class="tradingview-container">
+            <div id="tradingview_chart" style="height: 450px;"></div>
+        </div>
+    </div>
+
+    <!-- Info Grid -->
+    <div class="stock-info-grid">
+        <div class="info-card">
+            <div class="info-label">Open</div>
+            <div class="info-value" id="info-open">-</div>
+        </div>
+        <div class="info-card">
+            <div class="info-label">High</div>
+            <div class="info-value positive" id="info-high">-</div>
+        </div>
+        <div class="info-card">
+            <div class="info-label">Low</div>
+            <div class="info-value negative" id="info-low">-</div>
+        </div>
+        <div class="info-card">
+            <div class="info-label">Prev Close</div>
+            <div class="info-value" id="info-prev-close">-</div>
+        </div>
+    </div>
+
+    <!-- Volume & Fundamentals -->
+    <div class="detail-grid">
+        <div class="card">
+            <h3 style="margin-bottom: 1rem; color: var(--text-primary);">
+                <i class="fas fa-chart-bar" style="color: var(--accent-purple);"></i> Volume
+            </h3>
+            <div class="detail-item">
+                <span class="detail-label">Volume</span>
+                <span class="detail-value" id="detail-volume">-</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Avg Volume (3M)</span>
+                <span class="detail-value" id="detail-avg-volume">-</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Market Cap</span>
+                <span class="detail-value" id="detail-market-cap">-</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom: 1rem; color: var(--text-primary);">
+                <i class="fas fa-info-circle" style="color: var(--accent-green);"></i> Info
+            </h3>
+            <div class="detail-item">
+                <span class="detail-label">52W High</span>
+                <span class="detail-value positive" id="detail-52w-high">-</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">52W Low</span>
+                <span class="detail-value negative" id="detail-52w-low">-</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">P/E Ratio</span>
+                <span class="detail-value" id="detail-pe">-</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Empty State -->
+<div id="empty-state" class="card empty-state">
+    <i class="fas fa-search" style="font-size: 4rem; opacity: 0.3; margin-bottom: 1rem;"></i>
+    <h3>Masukkan Kode Saham</h3>
+    <p>Ketik kode saham (contoh: BBCA, BBRI, TLKM) dan klik Cek untuk melihat TradingView chart dan data</p>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loading-overlay">
+    <div class="loading-spinner-large"></div>
+    <div style="color: white;">Mengambil data saham...</div>
+</div>
+
+<!-- TradingView Library -->
+<script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+
+<script>
+    let currentSymbol = '';
+    let tvWidget = null;
+    let currentInterval = 'D';
+
+    async function fetchStockData() {
+        const symbol = document.getElementById('symbol-input').value.trim().toUpperCase();
+
+        if (!symbol) {
+            alert('Masukkan kode saham');
+            return;
+        }
+
+        currentSymbol = symbol;
+        showLoading();
+
+        try {
+            const res = await fetch(`/api/stock-summary/${symbol}`, { credentials: 'include' });
+            const data = await res.json();
+
+            hideLoading();
+
+            if (data.error) {
+                alert('Error: ' + data.error);
+                return;
+            }
+
+            if (!data.available) {
+                alert('Data tidak tersedia untuk ' + symbol);
+                return;
+            }
+
+            displayData(data);
+            initTradingViewChart(symbol);
+
+        } catch (error) {
+            hideLoading();
+            alert('Gagal mengambil data: ' + error.message);
+        }
+    }
+
+    function initTradingViewChart(symbol) {
+        // Clear existing widget
+        const container = document.getElementById('tradingview_chart');
+        container.innerHTML = '';
+
+        // Create new TradingView widget
+        tvWidget = new TradingView.widget({
+            "autosize": true,
+            "symbol": `IDX:${symbol}`,
+            "interval": currentInterval,
+            "timezone": "Asia/Jakarta",
+            "theme": "dark",
+            "style": "1",
+            "locale": "id",
+            "toolbar_bg": "#1a1a2e",
+            "enable_publishing": false,
+            "allow_symbol_change": true,
+            "container_id": "tradingview_chart",
+            "hide_side_toolbar": false,
+            "studies": [
+                "RSI@tv-basicstudies",
+                "MASimple@tv-basicstudies"
+            ],
+            "show_popup_button": true,
+            "popup_width": "1000",
+            "popup_height": "650"
+        });
+    }
+
+    function changeInterval(interval) {
+        currentInterval = interval;
+
+        // Update tab buttons
+        document.querySelectorAll('.chart-tab').forEach(btn => {
+            btn.classList.remove('active');
+            if (btn.textContent.includes(interval === '60' ? '1H' : interval === 'W' ? '1W' : interval === 'M' ? '1M' : '1D')) {
+                btn.classList.add('active');
+            }
+        });
+
+        // Reinitialize chart with new interval
+        if (currentSymbol) {
+            initTradingViewChart(currentSymbol);
+        }
+    }
+
+    function displayData(data) {
+        document.getElementById('empty-state').style.display = 'none';
+        document.getElementById('stock-data').style.display = 'block';
+
+        // Main info
+        document.getElementById('display-symbol').textContent = data.symbol;
+        document.getElementById('display-name').textContent = data.name || data.symbol;
+        document.getElementById('display-price').textContent = formatPrice(data.price);
+        document.getElementById('display-timestamp').textContent =
+            'Update: ' + new Date(data.timestamp).toLocaleTimeString('id-ID');
+
+        // Change badge
+        const changeBadge = document.getElementById('display-change');
+        const change = data.change || 0;
+        const changePercent = data.change_percent || 0;
+        const isPositive = change >= 0;
+        changeBadge.textContent = `${isPositive ? '+' : ''}${formatPrice(change)} (${isPositive ? '+' : ''}${changePercent.toFixed(2)}%)`;
+        changeBadge.className = 'change-badge ' + (isPositive ? 'positive' : 'negative');
+
+        // Price info
+        document.getElementById('info-open').textContent = formatPrice(data.open);
+        document.getElementById('info-high').textContent = formatPrice(data.high);
+        document.getElementById('info-low').textContent = formatPrice(data.low);
+        document.getElementById('info-prev-close').textContent = formatPrice(data.prev_close);
+
+        // Volume & Fundamentals
+        document.getElementById('detail-volume').textContent = formatVolume(data.volume);
+        document.getElementById('detail-avg-volume').textContent = formatVolume(data.avg_volume);
+        document.getElementById('detail-market-cap').textContent = formatMarketCap(data.market_cap);
+        document.getElementById('detail-52w-high').textContent = formatPrice(data.week_52_high);
+        document.getElementById('detail-52w-low').textContent = formatPrice(data.week_52_low);
+        document.getElementById('detail-pe').textContent = data.pe_ratio ? data.pe_ratio.toFixed(2) : '-';
+    }
+
+    function formatPrice(num) {
+        if (num === null || num === undefined) return '-';
+        return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+    }
+
+    function formatVolume(num) {
+        if (!num) return '-';
+        if (num >= 1e9) return (num / 1e9).toFixed(2) + 'B';
+        if (num >= 1e6) return (num / 1e6).toFixed(2) + 'M';
+        if (num >= 1e3) return (num / 1e3).toFixed(2) + 'K';
+        return num.toLocaleString('id-ID');
+    }
+
+    function formatMarketCap(num) {
+        if (!num) return '-';
+        if (num >= 1e12) return 'Rp ' + (num / 1e12).toFixed(2) + 'T';
+        if (num >= 1e9) return 'Rp ' + (num / 1e9).toFixed(2) + 'M';
+        return 'Rp ' + (num / 1e6).toFixed(2) + 'Jt';
+    }
+
+    function showLoading() {
+        document.getElementById('loading-overlay').classList.add('active');
+    }
+
+    function hideLoading() {
+        document.getElementById('loading-overlay').classList.remove('active');
+    }
+
+    // Event listeners
+    document.getElementById('symbol-input').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') fetchStockData();
+    });
+</script>
+{% endblock %}

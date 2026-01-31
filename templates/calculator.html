@@ -1,0 +1,856 @@
+{% extends "base.html" %}
+
+{% block title %}Kalkulator Saham - IDX Trading System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-calculator"></i>
+            Kalkulator Saham
+        </h1>
+        <p class="page-subtitle">Hitung average, profit/loss, dan position sizing</p>
+    </div>
+</div>
+
+<!-- Calculator Tabs -->
+<div class="calculator-tabs">
+    <button class="calc-tab active" onclick="switchTab('average')">
+        <i class="fas fa-layer-group"></i>
+        Average Price
+    </button>
+    <button class="calc-tab" onclick="switchTab('profitloss')">
+        <i class="fas fa-chart-line"></i>
+        Profit/Loss
+    </button>
+    <button class="calc-tab" onclick="switchTab('position')">
+        <i class="fas fa-balance-scale"></i>
+        Position Sizing
+    </button>
+    <button class="calc-tab" onclick="switchTab('riskreward')">
+        <i class="fas fa-bullseye"></i>
+        Risk/Reward
+    </button>
+    <button class="calc-tab" onclick="switchTab('fee')">
+        <i class="fas fa-receipt"></i>
+        Biaya & Fee
+    </button>
+</div>
+
+<!-- Average Price Calculator -->
+<div id="tab-average" class="calc-content active">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-layer-group" style="color: var(--accent-blue);"></i>
+                Kalkulator Average (Rata-rata Harga Beli)
+            </h3>
+        </div>
+
+        <div class="calc-description">
+            <p>💡 Hitung harga rata-rata jika Anda membeli saham di beberapa harga berbeda (average down/up)</p>
+        </div>
+
+        <div id="average-lots">
+            <div class="lot-row">
+                <div class="lot-inputs">
+                    <div class="input-group">
+                        <label>Lot ke-1</label>
+                        <input type="number" class="calc-input" id="avg-lot-1" placeholder="Jumlah Lot" min="1"
+                            value="1">
+                    </div>
+                    <div class="input-group">
+                        <label>Harga Beli</label>
+                        <input type="number" class="calc-input" id="avg-price-1" placeholder="Rp" min="1">
+                    </div>
+                    <div class="lot-subtotal" id="subtotal-1">Rp 0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="add-lot-container">
+            <button class="btn btn-secondary" onclick="addAverageLot()">
+                <i class="fas fa-plus"></i> Tambah Lot
+            </button>
+            <button class="btn btn-secondary" onclick="removeAverageLot()" id="remove-lot-btn" style="display: none;">
+                <i class="fas fa-minus"></i> Hapus Lot
+            </button>
+        </div>
+
+        <div class="calc-actions">
+            <button class="btn btn-primary" onclick="calculateAverage()">
+                <i class="fas fa-calculator"></i> Hitung Average
+            </button>
+            <button class="btn btn-secondary" onclick="resetAverage()">
+                <i class="fas fa-redo"></i> Reset
+            </button>
+        </div>
+
+        <div id="average-result" class="calc-result" style="display: none;">
+            <div class="result-grid">
+                <div class="result-item">
+                    <div class="result-label">Total Lot</div>
+                    <div class="result-value" id="res-total-lot">0</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Total Lembar</div>
+                    <div class="result-value" id="res-total-shares">0</div>
+                </div>
+                <div class="result-item highlight">
+                    <div class="result-label">Harga Average</div>
+                    <div class="result-value" id="res-avg-price">Rp 0</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Total Investasi</div>
+                    <div class="result-value" id="res-total-invest">Rp 0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Profit/Loss Calculator -->
+<div id="tab-profitloss" class="calc-content">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-chart-line" style="color: var(--success);"></i>
+                Kalkulator Profit/Loss
+            </h3>
+        </div>
+
+        <div class="calc-description">
+            <p>💡 Hitung potensi keuntungan atau kerugian dari transaksi saham Anda</p>
+        </div>
+
+        <div class="calc-form">
+            <div class="form-row">
+                <div class="input-group">
+                    <label>Harga Beli (Rp)</label>
+                    <input type="number" class="calc-input" id="pl-buy-price" placeholder="Harga beli per lembar"
+                        min="1">
+                </div>
+                <div class="input-group">
+                    <label>Harga Jual (Rp)</label>
+                    <input type="number" class="calc-input" id="pl-sell-price" placeholder="Harga jual per lembar"
+                        min="1">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="input-group">
+                    <label>Jumlah Lot</label>
+                    <input type="number" class="calc-input" id="pl-lots" placeholder="Jumlah lot" min="1" value="1">
+                </div>
+                <div class="input-group">
+                    <label>Fee Broker (%)</label>
+                    <input type="number" class="calc-input" id="pl-fee" placeholder="0.15" step="0.01" value="0.15">
+                </div>
+            </div>
+        </div>
+
+        <div class="calc-actions">
+            <button class="btn btn-primary" onclick="calculateProfitLoss()">
+                <i class="fas fa-calculator"></i> Hitung Profit/Loss
+            </button>
+        </div>
+
+        <div id="profitloss-result" class="calc-result" style="display: none;">
+            <div class="result-grid">
+                <div class="result-item">
+                    <div class="result-label">Modal Awal</div>
+                    <div class="result-value" id="res-pl-capital">Rp 0</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Nilai Jual</div>
+                    <div class="result-value" id="res-pl-sell-val">Rp 0</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Total Fee</div>
+                    <div class="result-value" id="res-pl-fee">Rp 0</div>
+                </div>
+                <div class="result-item highlight" id="res-pl-profit-container">
+                    <div class="result-label">Profit/Loss</div>
+                    <div class="result-value" id="res-pl-profit">Rp 0</div>
+                    <div class="result-pct" id="res-pl-pct">0%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Position Sizing Calculator -->
+<div id="tab-position" class="calc-content">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-balance-scale" style="color: var(--accent-gold);"></i>
+                Kalkulator Position Sizing
+            </h3>
+        </div>
+
+        <div class="calc-description">
+            <p>💡 Tentukan berapa lot yang ideal berdasarkan modal dan toleransi risiko Anda</p>
+        </div>
+
+        <div class="calc-form">
+            <div class="form-row">
+                <div class="input-group">
+                    <label>Modal Total (Rp)</label>
+                    <input type="number" class="calc-input" id="pos-capital" placeholder="Total modal Anda" min="1">
+                </div>
+                <div class="input-group">
+                    <label>Risiko per Trade (%)</label>
+                    <input type="number" class="calc-input" id="pos-risk-pct" placeholder="Maks risiko" step="0.5"
+                        value="2">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="input-group">
+                    <label>Harga Entry (Rp)</label>
+                    <input type="number" class="calc-input" id="pos-entry" placeholder="Harga masuk" min="1">
+                </div>
+                <div class="input-group">
+                    <label>Stop Loss (Rp)</label>
+                    <input type="number" class="calc-input" id="pos-stoploss" placeholder="Harga stop loss" min="1">
+                </div>
+            </div>
+        </div>
+
+        <div class="calc-actions">
+            <button class="btn btn-primary" onclick="calculatePosition()">
+                <i class="fas fa-calculator"></i> Hitung Position Size
+            </button>
+        </div>
+
+        <div id="position-result" class="calc-result" style="display: none;">
+            <div class="result-grid">
+                <div class="result-item">
+                    <div class="result-label">Risiko Maksimal</div>
+                    <div class="result-value" id="res-pos-max-risk">Rp 0</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Risiko per Lembar</div>
+                    <div class="result-value" id="res-pos-risk-share">Rp 0</div>
+                </div>
+                <div class="result-item highlight">
+                    <div class="result-label">Jumlah Lot Ideal</div>
+                    <div class="result-value" id="res-pos-lots">0 Lot</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Total Investasi</div>
+                    <div class="result-value" id="res-pos-invest">Rp 0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Risk/Reward Calculator -->
+<div id="tab-riskreward" class="calc-content">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-bullseye" style="color: var(--accent-purple);"></i>
+                Kalkulator Risk/Reward Ratio
+            </h3>
+        </div>
+
+        <div class="calc-description">
+            <p>💡 Hitung rasio risiko terhadap potensi keuntungan. Idealnya R/R minimal 1:2</p>
+        </div>
+
+        <div class="calc-form">
+            <div class="form-row">
+                <div class="input-group">
+                    <label>Harga Entry (Rp)</label>
+                    <input type="number" class="calc-input" id="rr-entry" placeholder="Harga masuk" min="1">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="input-group">
+                    <label>Take Profit (Rp)</label>
+                    <input type="number" class="calc-input" id="rr-tp" placeholder="Target harga jual" min="1">
+                </div>
+                <div class="input-group">
+                    <label>Stop Loss (Rp)</label>
+                    <input type="number" class="calc-input" id="rr-sl" placeholder="Harga cutloss" min="1">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="input-group">
+                    <label>Jumlah Lot</label>
+                    <input type="number" class="calc-input" id="rr-lots" placeholder="Jumlah lot" min="1" value="1">
+                </div>
+            </div>
+        </div>
+
+        <div class="calc-actions">
+            <button class="btn btn-primary" onclick="calculateRiskReward()">
+                <i class="fas fa-calculator"></i> Hitung R/R
+            </button>
+        </div>
+
+        <div id="riskreward-result" class="calc-result" style="display: none;">
+            <div class="result-grid">
+                <div class="result-item" style="background: rgba(239, 68, 68, 0.1);">
+                    <div class="result-label">Potensi Kerugian</div>
+                    <div class="result-value" style="color: var(--danger);" id="res-rr-risk">Rp 0</div>
+                </div>
+                <div class="result-item" style="background: rgba(16, 185, 129, 0.1);">
+                    <div class="result-label">Potensi Keuntungan</div>
+                    <div class="result-value" style="color: var(--success);" id="res-rr-reward">Rp 0</div>
+                </div>
+                <div class="result-item highlight">
+                    <div class="result-label">Risk/Reward Ratio</div>
+                    <div class="result-value" id="res-rr-ratio">1 : 0</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Rating</div>
+                    <div class="result-value" id="res-rr-rating">-</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Fee Calculator -->
+<div id="tab-fee" class="calc-content">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-receipt" style="color: var(--text-secondary);"></i>
+                Kalkulator Biaya Transaksi
+            </h3>
+        </div>
+
+        <div class="calc-description">
+            <p>💡 Hitung total biaya transaksi (fee broker, levy, PPN, PPh)</p>
+        </div>
+
+        <div class="calc-form">
+            <div class="form-row">
+                <div class="input-group">
+                    <label>Harga Saham (Rp)</label>
+                    <input type="number" class="calc-input" id="fee-price" placeholder="Harga per lembar" min="1">
+                </div>
+                <div class="input-group">
+                    <label>Jumlah Lot</label>
+                    <input type="number" class="calc-input" id="fee-lots" placeholder="Jumlah lot" min="1" value="1">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="input-group">
+                    <label>Fee Broker Beli (%)</label>
+                    <input type="number" class="calc-input" id="fee-buy" placeholder="0.15" step="0.01" value="0.15">
+                </div>
+                <div class="input-group">
+                    <label>Fee Broker Jual (%)</label>
+                    <input type="number" class="calc-input" id="fee-sell" placeholder="0.25" step="0.01" value="0.25">
+                </div>
+            </div>
+        </div>
+
+        <div class="calc-actions">
+            <button class="btn btn-primary" onclick="calculateFee()">
+                <i class="fas fa-calculator"></i> Hitung Biaya
+            </button>
+        </div>
+
+        <div id="fee-result" class="calc-result" style="display: none;">
+            <div class="result-grid">
+                <div class="result-item">
+                    <div class="result-label">Nilai Transaksi</div>
+                    <div class="result-value" id="res-fee-value">Rp 0</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Fee Beli</div>
+                    <div class="result-value" id="res-fee-buy">Rp 0</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Fee Jual + PPh</div>
+                    <div class="result-value" id="res-fee-sell">Rp 0</div>
+                </div>
+                <div class="result-item highlight">
+                    <div class="result-label">Total Biaya</div>
+                    <div class="result-value" id="res-fee-total">Rp 0</div>
+                </div>
+            </div>
+
+            <div class="fee-breakdown">
+                <h4>Rincian Biaya:</h4>
+                <table class="fee-table">
+                    <tr>
+                        <td>Fee Broker Beli</td>
+                        <td id="fee-detail-buy-broker">Rp 0</td>
+                    </tr>
+                    <tr>
+                        <td>Levy & PPN Beli</td>
+                        <td id="fee-detail-buy-levy">Rp 0</td>
+                    </tr>
+                    <tr>
+                        <td>Fee Broker Jual</td>
+                        <td id="fee-detail-sell-broker">Rp 0</td>
+                    </tr>
+                    <tr>
+                        <td>Levy & PPN Jual</td>
+                        <td id="fee-detail-sell-levy">Rp 0</td>
+                    </tr>
+                    <tr>
+                        <td>PPh Final (0.1%)</td>
+                        <td id="fee-detail-pph">Rp 0</td>
+                    </tr>
+                    <tr class="total-row">
+                        <td>Total</td>
+                        <td id="fee-detail-total">Rp 0</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<style>
+    .calculator-tabs {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .calc-tab {
+        padding: 0.75rem 1.25rem;
+        border: 1px solid var(--border-color);
+        background: var(--bg-card);
+        color: var(--text-secondary);
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+    .calc-tab:hover {
+        background: var(--bg-card-hover);
+        color: var(--text-primary);
+    }
+
+    .calc-tab.active {
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        color: white;
+        border-color: #3b82f6;
+    }
+
+    .calc-content {
+        display: none;
+    }
+
+    .calc-content.active {
+        display: block;
+    }
+
+    .calc-description {
+        background: var(--bg-input);
+        padding: 1rem;
+        border-radius: var(--radius-md);
+        margin-bottom: 1.5rem;
+        color: var(--text-secondary);
+    }
+
+    .calc-description p {
+        margin: 0;
+    }
+
+    .calc-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+
+    .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .input-group label {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    .calc-input {
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--border-color);
+        background: var(--bg-input);
+        color: var(--text-primary);
+        border-radius: var(--radius-md);
+        font-size: 1rem;
+        transition: all 0.2s ease;
+    }
+
+    .calc-input:focus {
+        outline: none;
+        border-color: var(--accent-blue);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    .calc-actions {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .calc-result {
+        background: var(--bg-input);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        border: 1px solid var(--border-color);
+    }
+
+    .result-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+    }
+
+    .result-item {
+        background: var(--bg-card);
+        padding: 1rem;
+        border-radius: var(--radius-md);
+        text-align: center;
+    }
+
+    .result-item.highlight {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(139, 92, 246, 0.15));
+        border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .result-label {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-bottom: 0.5rem;
+    }
+
+    .result-value {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .result-pct {
+        font-size: 0.9rem;
+        margin-top: 0.25rem;
+    }
+
+    /* Average calculator specific */
+    .lot-row {
+        background: var(--bg-input);
+        padding: 1rem;
+        border-radius: var(--radius-md);
+        margin-bottom: 0.75rem;
+    }
+
+    .lot-inputs {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 1rem;
+        align-items: end;
+    }
+
+    .lot-subtotal {
+        padding: 0.75rem 1rem;
+        background: var(--bg-card);
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        color: var(--text-primary);
+        min-width: 120px;
+        text-align: center;
+    }
+
+    .add-lot-container {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Fee breakdown */
+    .fee-breakdown {
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .fee-breakdown h4 {
+        margin: 0 0 1rem 0;
+        color: var(--text-secondary);
+    }
+
+    .fee-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .fee-table td {
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .fee-table td:last-child {
+        text-align: right;
+        font-weight: 500;
+    }
+
+    .fee-table .total-row td {
+        border-bottom: none;
+        font-weight: 700;
+        color: var(--accent-blue);
+        padding-top: 1rem;
+    }
+
+    @media (max-width: 768px) {
+
+        .form-row,
+        .result-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .lot-inputs {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<script>
+    let lotCount = 1;
+
+    function switchTab(tabName) {
+        // Remove active from all tabs
+        document.querySelectorAll('.calc-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.calc-content').forEach(c => c.classList.remove('active'));
+
+        // Add active to clicked tab
+        event.target.closest('.calc-tab').classList.add('active');
+        document.getElementById(`tab-${tabName}`).classList.add('active');
+    }
+
+    // ========== AVERAGE CALCULATOR ==========
+    function addAverageLot() {
+        lotCount++;
+        const container = document.getElementById('average-lots');
+        const newRow = document.createElement('div');
+        newRow.className = 'lot-row';
+        newRow.id = `lot-row-${lotCount}`;
+        newRow.innerHTML = `
+            <div class="lot-inputs">
+                <div class="input-group">
+                    <label>Lot ke-${lotCount}</label>
+                    <input type="number" class="calc-input" id="avg-lot-${lotCount}" placeholder="Jumlah Lot" min="1" value="1" onchange="updateSubtotal(${lotCount})">
+                </div>
+                <div class="input-group">
+                    <label>Harga Beli</label>
+                    <input type="number" class="calc-input" id="avg-price-${lotCount}" placeholder="Rp" min="1" onchange="updateSubtotal(${lotCount})">
+                </div>
+                <div class="lot-subtotal" id="subtotal-${lotCount}">Rp 0</div>
+            </div>
+        `;
+        container.appendChild(newRow);
+        document.getElementById('remove-lot-btn').style.display = 'inline-flex';
+    }
+
+    function removeAverageLot() {
+        if (lotCount > 1) {
+            document.getElementById(`lot-row-${lotCount}`).remove();
+            lotCount--;
+            if (lotCount === 1) {
+                document.getElementById('remove-lot-btn').style.display = 'none';
+            }
+        }
+    }
+
+    function updateSubtotal(index) {
+        const lot = parseFloat(document.getElementById(`avg-lot-${index}`).value) || 0;
+        const price = parseFloat(document.getElementById(`avg-price-${index}`).value) || 0;
+        const subtotal = lot * 100 * price; // 1 lot = 100 lembar
+        document.getElementById(`subtotal-${index}`).textContent = `Rp ${subtotal.toLocaleString()}`;
+    }
+
+    function calculateAverage() {
+        let totalLots = 0;
+        let totalValue = 0;
+
+        for (let i = 1; i <= lotCount; i++) {
+            const lot = parseFloat(document.getElementById(`avg-lot-${i}`).value) || 0;
+            const price = parseFloat(document.getElementById(`avg-price-${i}`).value) || 0;
+            totalLots += lot;
+            totalValue += lot * 100 * price;
+        }
+
+        const totalShares = totalLots * 100;
+        const avgPrice = totalShares > 0 ? totalValue / totalShares : 0;
+
+        document.getElementById('res-total-lot').textContent = totalLots.toLocaleString();
+        document.getElementById('res-total-shares').textContent = totalShares.toLocaleString();
+        document.getElementById('res-avg-price').textContent = `Rp ${avgPrice.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+        document.getElementById('res-total-invest').textContent = `Rp ${totalValue.toLocaleString()}`;
+
+        document.getElementById('average-result').style.display = 'block';
+    }
+
+    function resetAverage() {
+        while (lotCount > 1) {
+            removeAverageLot();
+        }
+        document.getElementById('avg-lot-1').value = '1';
+        document.getElementById('avg-price-1').value = '';
+        document.getElementById('subtotal-1').textContent = 'Rp 0';
+        document.getElementById('average-result').style.display = 'none';
+    }
+
+    // ========== PROFIT/LOSS CALCULATOR ==========
+    function calculateProfitLoss() {
+        const buyPrice = parseFloat(document.getElementById('pl-buy-price').value) || 0;
+        const sellPrice = parseFloat(document.getElementById('pl-sell-price').value) || 0;
+        const lots = parseFloat(document.getElementById('pl-lots').value) || 0;
+        const feePct = parseFloat(document.getElementById('pl-fee').value) || 0;
+
+        const shares = lots * 100;
+        const capital = shares * buyPrice;
+        const sellValue = shares * sellPrice;
+
+        // Fee calculation (buy + sell)
+        const buyFee = capital * (feePct / 100);
+        const sellFee = sellValue * ((feePct + 0.1) / 100); // +0.1% for PPh
+        const totalFee = buyFee + sellFee;
+
+        const profit = sellValue - capital - totalFee;
+        const profitPct = capital > 0 ? (profit / capital * 100) : 0;
+
+        document.getElementById('res-pl-capital').textContent = `Rp ${capital.toLocaleString()}`;
+        document.getElementById('res-pl-sell-val').textContent = `Rp ${sellValue.toLocaleString()}`;
+        document.getElementById('res-pl-fee').textContent = `Rp ${totalFee.toLocaleString()}`;
+        document.getElementById('res-pl-profit').textContent = `Rp ${profit.toLocaleString()}`;
+        document.getElementById('res-pl-pct').textContent = `${profitPct >= 0 ? '+' : ''}${profitPct.toFixed(2)}%`;
+        document.getElementById('res-pl-pct').style.color = profit >= 0 ? 'var(--success)' : 'var(--danger)';
+        document.getElementById('res-pl-profit').style.color = profit >= 0 ? 'var(--success)' : 'var(--danger)';
+
+        document.getElementById('profitloss-result').style.display = 'block';
+    }
+
+    // ========== POSITION SIZING CALCULATOR ==========
+    function calculatePosition() {
+        const capital = parseFloat(document.getElementById('pos-capital').value) || 0;
+        const riskPct = parseFloat(document.getElementById('pos-risk-pct').value) || 0;
+        const entry = parseFloat(document.getElementById('pos-entry').value) || 0;
+        const stoploss = parseFloat(document.getElementById('pos-stoploss').value) || 0;
+
+        const maxRisk = capital * (riskPct / 100);
+        const riskPerShare = Math.abs(entry - stoploss);
+
+        let shares = riskPerShare > 0 ? Math.floor(maxRisk / riskPerShare) : 0;
+        let lots = Math.floor(shares / 100);
+        shares = lots * 100;
+        const totalInvest = shares * entry;
+
+        document.getElementById('res-pos-max-risk').textContent = `Rp ${maxRisk.toLocaleString()}`;
+        document.getElementById('res-pos-risk-share').textContent = `Rp ${riskPerShare.toLocaleString()}`;
+        document.getElementById('res-pos-lots').textContent = `${lots} Lot`;
+        document.getElementById('res-pos-invest').textContent = `Rp ${totalInvest.toLocaleString()}`;
+
+        document.getElementById('position-result').style.display = 'block';
+    }
+
+    // ========== RISK/REWARD CALCULATOR ==========
+    function calculateRiskReward() {
+        const entry = parseFloat(document.getElementById('rr-entry').value) || 0;
+        const tp = parseFloat(document.getElementById('rr-tp').value) || 0;
+        const sl = parseFloat(document.getElementById('rr-sl').value) || 0;
+        const lots = parseFloat(document.getElementById('rr-lots').value) || 0;
+
+        const shares = lots * 100;
+        const risk = Math.abs(entry - sl) * shares;
+        const reward = Math.abs(tp - entry) * shares;
+
+        const ratio = risk > 0 ? reward / risk : 0;
+
+        let rating, ratingColor;
+        if (ratio >= 3) {
+            rating = '🌟 Sangat Baik';
+            ratingColor = 'var(--success)';
+        } else if (ratio >= 2) {
+            rating = '✅ Baik';
+            ratingColor = 'var(--success)';
+        } else if (ratio >= 1) {
+            rating = '⚠️ Cukup';
+            ratingColor = 'var(--accent-gold)';
+        } else {
+            rating = '❌ Tidak Disarankan';
+            ratingColor = 'var(--danger)';
+        }
+
+        document.getElementById('res-rr-risk').textContent = `Rp ${risk.toLocaleString()}`;
+        document.getElementById('res-rr-reward').textContent = `Rp ${reward.toLocaleString()}`;
+        document.getElementById('res-rr-ratio').textContent = `1 : ${ratio.toFixed(2)}`;
+        document.getElementById('res-rr-rating').textContent = rating;
+        document.getElementById('res-rr-rating').style.color = ratingColor;
+
+        document.getElementById('riskreward-result').style.display = 'block';
+    }
+
+    // ========== FEE CALCULATOR ==========
+    function calculateFee() {
+        const price = parseFloat(document.getElementById('fee-price').value) || 0;
+        const lots = parseFloat(document.getElementById('fee-lots').value) || 0;
+        const buyFeePct = parseFloat(document.getElementById('fee-buy').value) || 0;
+        const sellFeePct = parseFloat(document.getElementById('fee-sell').value) || 0;
+
+        const shares = lots * 100;
+        const value = shares * price;
+
+        // Buy fees
+        const buyBroker = value * (buyFeePct / 100);
+        const buyLevy = value * 0.00043; // Levy 0.043%
+        const buyPPN = buyLevy * 0.11; // PPN 11%
+        const totalBuyFee = buyBroker + buyLevy + buyPPN;
+
+        // Sell fees
+        const sellBroker = value * (sellFeePct / 100);
+        const sellLevy = value * 0.00043;
+        const sellPPN = sellLevy * 0.11;
+        const pph = value * 0.001; // PPh 0.1%
+        const totalSellFee = sellBroker + sellLevy + sellPPN + pph;
+
+        const totalFee = totalBuyFee + totalSellFee;
+
+        document.getElementById('res-fee-value').textContent = `Rp ${value.toLocaleString()}`;
+        document.getElementById('res-fee-buy').textContent = `Rp ${totalBuyFee.toLocaleString()}`;
+        document.getElementById('res-fee-sell').textContent = `Rp ${totalSellFee.toLocaleString()}`;
+        document.getElementById('res-fee-total').textContent = `Rp ${totalFee.toLocaleString()}`;
+
+        // Breakdown
+        document.getElementById('fee-detail-buy-broker').textContent = `Rp ${buyBroker.toLocaleString()}`;
+        document.getElementById('fee-detail-buy-levy').textContent = `Rp ${(buyLevy + buyPPN).toLocaleString()}`;
+        document.getElementById('fee-detail-sell-broker').textContent = `Rp ${sellBroker.toLocaleString()}`;
+        document.getElementById('fee-detail-sell-levy').textContent = `Rp ${(sellLevy + sellPPN).toLocaleString()}`;
+        document.getElementById('fee-detail-pph').textContent = `Rp ${pph.toLocaleString()}`;
+        document.getElementById('fee-detail-total').textContent = `Rp ${totalFee.toLocaleString()}`;
+
+        document.getElementById('fee-result').style.display = 'block';
+    }
+
+    // Add onchange events to first lot inputs
+    document.getElementById('avg-lot-1').onchange = () => updateSubtotal(1);
+    document.getElementById('avg-price-1').onchange = () => updateSubtotal(1);
+</script>
+{% endblock %}

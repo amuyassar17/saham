@@ -1,0 +1,1184 @@
+{% extends "base.html" %}
+
+{% block title %}{{ symbol }} - IDX Trading System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title" id="stock-symbol">{{ symbol }}</h1>
+        <p class="page-subtitle" id="stock-name">Memuat data...</p>
+    </div>
+    <div class="header-actions">
+        <button class="btn btn-primary" onclick="showFundamental()"
+            style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">
+            <i class="fas fa-building"></i>
+            Fundamental
+        </button>
+        <button class="btn btn-secondary" onclick="refreshData()">
+            <i class="fas fa-sync-alt"></i>
+            Refresh
+        </button>
+        <a href="/" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i>
+            Kembali
+        </a>
+    </div>
+</div>
+
+<!-- Fundamental Analysis Modal -->
+<div id="fundamental-modal" class="modal" style="display: none;">
+    <div class="modal-overlay" onclick="closeFundamental()"></div>
+    <div class="modal-content" style="max-width: 900px; max-height: 90vh; overflow-y: auto;">
+        <div class="modal-header">
+            <h2><i class="fas fa-building"></i> Analisis Fundamental - {{ symbol }}</h2>
+            <button class="modal-close" onclick="closeFundamental()">&times;</button>
+        </div>
+        <div id="fundamental-content">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Memuat data fundamental...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Price Overview -->
+<div class="grid grid-cols-4 mb-4" id="price-cards">
+    <div class="stat-card">
+        <div class="stat-label">Last Price</div>
+        <div class="stat-value" id="current-price">-</div>
+        <div class="stat-change" id="price-change">-</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Open</div>
+        <div class="stat-value font-mono" id="open-price">-</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">High</div>
+        <div class="stat-value font-mono text-success" id="high-price">-</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Low</div>
+        <div class="stat-value font-mono text-danger" id="low-price">-</div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="grid" style="grid-template-columns: 2fr 1fr;">
+    <!-- Left Column - Chart -->
+    <div>
+        <div class="card mb-4">
+            <div class="card-header"
+                style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                <h3 class="card-title" style="margin: 0;">
+                    <i class="fas fa-chart-area"></i>
+                    Price Chart
+                </h3>
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <!-- Chart Source Toggle -->
+                    <div
+                        style="display: flex; gap: 0.25rem; background: var(--bg-input); padding: 0.2rem; border-radius: var(--radius-md);">
+                        <button class="chart-source-btn active" data-source="tradingview"
+                            onclick="switchChartSource('tradingview')"
+                            style="padding: 0.35rem 0.75rem; border: none; border-radius: var(--radius-sm); font-size: 0.75rem; cursor: pointer; background: var(--accent-blue); color: white;">TradingView</button>
+                        <button class="chart-source-btn" data-source="plotly" onclick="switchChartSource('plotly')"
+                            style="padding: 0.35rem 0.75rem; border: none; border-radius: var(--radius-sm); font-size: 0.75rem; cursor: pointer; background: transparent; color: var(--text-secondary);">Simple</button>
+                    </div>
+                    <!-- Period Buttons for Plotly -->
+                    <div id="plotly-periods" class="chart-period-buttons" style="display: none; gap: 0.25rem;">
+                        <button class="period-btn" data-period="5d" onclick="changeChartPeriod('5d')">5D</button>
+                        <button class="period-btn active" data-period="1mo"
+                            onclick="changeChartPeriod('1mo')">1M</button>
+                        <button class="period-btn" data-period="3mo" onclick="changeChartPeriod('3mo')">3M</button>
+                        <button class="period-btn" data-period="6mo" onclick="changeChartPeriod('6mo')">6M</button>
+                        <button class="period-btn" data-period="1y" onclick="changeChartPeriod('1y')">1Y</button>
+                        <button class="period-btn" data-period="2y" onclick="changeChartPeriod('2y')">2Y</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TradingView Chart -->
+            <div id="tradingview-container" style="height: 450px; border-radius: var(--radius-md); overflow: hidden;">
+                <div id="tradingview_chart_detail"></div>
+            </div>
+
+            <!-- Plotly Chart (hidden by default) -->
+            <div id="price-chart" style="height: 400px; position: relative; display: none;">
+                <div id="chart-loading" class="chart-loading-overlay">
+                    <div class="spinner"></div>
+                    <span>Memuat chart...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Technical Indicators -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-chart-bar"></i>
+                    Technical Indicators
+                </h3>
+            </div>
+
+            <div class="grid grid-cols-3" id="indicators-grid">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column - Analysis -->
+    <div>
+        <!-- Entry/TP/SL -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-crosshairs" style="color: var(--accent-blue);"></i>
+                    Entry & Exit Points
+                </h3>
+            </div>
+
+            <div id="entry-exit-points">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Signals -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-signal" style="color: var(--accent-gold);"></i>
+                    Trading Signals
+                </h3>
+            </div>
+
+            <div id="signals-container">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Support/Resistance -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-layer-group" style="color: var(--accent-purple);"></i>
+                    Support & Resistance
+                </h3>
+            </div>
+
+            <div id="support-resistance">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- TradingView Library -->
+<script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+<!-- Plotly Library for Charts -->
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+<style>
+    /* Period Button Styles */
+    .period-btn {
+        padding: 0.35rem 0.75rem;
+        border: 1px solid var(--border-color);
+        background: var(--bg-input);
+        color: var(--text-secondary);
+        border-radius: var(--radius-sm);
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .period-btn:hover {
+        background: var(--bg-card-hover);
+        color: var(--text-primary);
+        border-color: var(--accent-blue);
+    }
+
+    .period-btn.active {
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        color: white;
+        border-color: #3b82f6;
+    }
+
+    .chart-loading-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--bg-card);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        color: var(--text-muted);
+        z-index: 10;
+    }
+
+    .chart-loading-overlay.hidden {
+        display: none;
+    }
+
+    .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-content {
+        position: relative;
+        background: var(--bg-card);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        z-index: 1;
+        width: 90%;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-header h2 {
+        margin: 0;
+        color: var(--text-primary);
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 2rem;
+        color: var(--text-muted);
+        cursor: pointer;
+    }
+
+    .modal-close:hover {
+        color: var(--text-primary);
+    }
+
+    .fundamental-section {
+        background: var(--bg-input);
+        border-radius: var(--radius-md);
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+    }
+
+    .fundamental-section h3 {
+        margin: 0 0 1rem 0;
+        font-size: 1rem;
+        color: var(--accent-blue);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .fundamental-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+    }
+
+    .fundamental-item {
+        text-align: center;
+        padding: 0.75rem;
+        background: var(--bg-card);
+        border-radius: var(--radius-sm);
+    }
+
+    .fundamental-item .label {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-bottom: 0.25rem;
+    }
+
+    .fundamental-item .value {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .score-badge {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        border-radius: var(--radius-md);
+        font-weight: 700;
+        font-size: 1.25rem;
+    }
+
+    .company-description {
+        font-size: 0.9rem;
+        line-height: 1.6;
+        color: var(--text-secondary);
+        text-align: justify;
+    }
+</style>
+
+<script>
+    const symbol = '{{ symbol }}';
+    let fundamentalData = null;
+    let tvWidget = null;
+    let currentChartSource = 'tradingview';
+
+    // Initialize TradingView chart on page load
+    function initTradingViewChart() {
+        const container = document.getElementById('tradingview_chart_detail');
+        if (!container) return;
+
+        container.innerHTML = '';
+        container.style.height = '450px';
+
+        tvWidget = new TradingView.widget({
+            "autosize": true,
+            "symbol": `IDX:${symbol}`,
+            "interval": "D",
+            "timezone": "Asia/Jakarta",
+            "theme": "dark",
+            "style": "1",
+            "locale": "id",
+            "toolbar_bg": "#0f172a",
+            "enable_publishing": false,
+            "allow_symbol_change": false,
+            "container_id": "tradingview_chart_detail",
+            "hide_side_toolbar": false,
+            "studies": [
+                "RSI@tv-basicstudies",
+                "MASimple@tv-basicstudies"
+            ],
+            "overrides": {
+                "paneProperties.background": "#0f172a",
+                "paneProperties.vertGridProperties.color": "#1e293b",
+                "paneProperties.horzGridProperties.color": "#1e293b",
+                "scalesProperties.textColor": "#94a3b8"
+            }
+        });
+    }
+
+    function switchChartSource(source) {
+        currentChartSource = source;
+
+        // Update buttons
+        document.querySelectorAll('.chart-source-btn').forEach(btn => {
+            if (btn.dataset.source === source) {
+                btn.style.background = 'var(--accent-blue)';
+                btn.style.color = 'white';
+            } else {
+                btn.style.background = 'transparent';
+                btn.style.color = 'var(--text-secondary)';
+            }
+        });
+
+        if (source === 'tradingview') {
+            document.getElementById('tradingview-container').style.display = 'block';
+            document.getElementById('price-chart').style.display = 'none';
+            document.getElementById('plotly-periods').style.display = 'none';
+            if (!tvWidget) initTradingViewChart();
+        } else {
+            document.getElementById('tradingview-container').style.display = 'none';
+            document.getElementById('price-chart').style.display = 'block';
+            document.getElementById('plotly-periods').style.display = 'flex';
+        }
+    }
+
+    async function loadStockData() {
+        try {
+            const data = await fetchAPI(`/api/stocks/${symbol}`);
+
+            if (!data || data.error) {
+                document.getElementById('stock-name').textContent = 'Data tidak tersedia';
+                showToast('Error: ' + (data?.error || 'Tidak dapat memuat data'));
+                return;
+            }
+
+            // Update stock name from database
+            loadStockName();
+
+            // Update price cards
+            const price = data.price;
+            document.getElementById('current-price').textContent = `Rp ${price.close.toLocaleString()}`;
+            document.getElementById('open-price').textContent = `Rp ${price.open.toLocaleString()}`;
+            document.getElementById('high-price').textContent = `Rp ${price.high.toLocaleString()}`;
+            document.getElementById('low-price').textContent = `Rp ${price.low.toLocaleString()}`;
+
+            const changePct = ((price.close - price.open) / price.open * 100).toFixed(2);
+            const changeEl = document.getElementById('price-change');
+            changeEl.innerHTML = `
+                <i class="fas fa-arrow-${changePct >= 0 ? 'up' : 'down'}"></i>
+                ${changePct >= 0 ? '+' : ''}${changePct}%
+            `;
+            changeEl.className = `stat-change ${changePct >= 0 ? 'positive' : 'negative'}`;
+
+            // Render chart
+            renderChart(data.historical);
+
+            // Render indicators
+            renderIndicators(data.signals);
+
+            // Render entry/exit points
+            renderEntryExit(data.entry_tp_sl);
+
+            // Render signals
+            renderSignals(data.signals);
+
+            // Render support/resistance
+            renderSupportResistance(data);
+
+        } catch (error) {
+            console.error('Error loading stock data:', error);
+            document.getElementById('stock-name').textContent = 'Error memuat data';
+            showToast('Error: ' + error.message);
+        }
+    }
+
+    async function loadStockName() {
+        try {
+            const response = await fetch(`/api/stocks/search?q=${symbol}`);
+            const data = await response.json();
+            if (data.stocks && data.stocks.length > 0) {
+                const stock = data.stocks.find(s => s.symbol === symbol);
+                if (stock) {
+                    document.getElementById('stock-name').textContent = stock.name;
+                } else {
+                    document.getElementById('stock-name').textContent = data.stocks[0].name;
+                }
+            } else {
+                document.getElementById('stock-name').textContent = symbol;
+            }
+        } catch (error) {
+            document.getElementById('stock-name').textContent = symbol;
+        }
+    }
+
+    function renderChart(historical) {
+        const chartDiv = document.getElementById('price-chart');
+        const loadingOverlay = document.getElementById('chart-loading');
+
+        if (!historical || historical.length === 0) {
+            if (loadingOverlay) loadingOverlay.classList.add('hidden');
+            chartDiv.innerHTML = '<p class="text-muted" style="text-align: center; padding: 2rem;">Data chart tidak tersedia</p>';
+            return;
+        }
+
+        // Parse dates and values
+        const dates = [];
+        const closes = [];
+        const highs = [];
+        const lows = [];
+        const opens = [];
+
+        historical.forEach((h, index) => {
+            // Create date from index if date field is problematic
+            const dateVal = h.date || h.Date || new Date(Date.now() - (historical.length - index) * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+            dates.push(dateVal);
+            closes.push(parseFloat(h.close || h.Close || 0));
+            highs.push(parseFloat(h.high || h.High || 0));
+            lows.push(parseFloat(h.low || h.Low || 0));
+            opens.push(parseFloat(h.open || h.Open || 0));
+        });
+
+        // Simple line chart if candlestick fails
+        try {
+            // Candlestick chart
+            const trace = {
+                x: dates,
+                close: closes,
+                high: highs,
+                low: lows,
+                open: opens,
+                type: 'candlestick',
+                increasing: { line: { color: '#10b981' } },
+                decreasing: { line: { color: '#ef4444' } }
+            };
+
+            // Format dates for display
+            const formattedDates = dates.map(d => {
+                if (!d) return '';
+                const date = new Date(d);
+                if (isNaN(date.getTime())) return d;
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+                return `${date.getDate()} ${months[date.getMonth()]}`;
+            });
+
+            const layout = {
+                paper_bgcolor: 'transparent',
+                plot_bgcolor: 'transparent',
+                font: { color: '#94a3b8', size: 11 },
+                xaxis: {
+                    gridcolor: '#1e3a5f',
+                    rangeslider: { visible: false },
+                    tickmode: 'auto',
+                    nticks: Math.min(10, dates.length),
+                    tickangle: -45,
+                    tickfont: { size: 10 },
+                    ticktext: formattedDates,
+                    tickvals: dates,
+                    showgrid: true,
+                    zeroline: false
+                },
+                yaxis: {
+                    gridcolor: '#1e3a5f',
+                    side: 'right',
+                    tickformat: ',.0f',
+                    tickfont: { size: 10 },
+                    showgrid: true,
+                    zeroline: false
+                },
+                margin: { l: 10, r: 65, t: 15, b: 60 },
+                hovermode: 'x unified',
+                hoverlabel: {
+                    bgcolor: '#1e293b',
+                    bordercolor: '#3b82f6',
+                    font: { color: '#f8fafc', size: 12 }
+                }
+            };
+
+            const config = {
+                displayModeBar: true,
+                modeBarButtonsToRemove: ['pan2d', 'select2d', 'lasso2d', 'autoScale2d'],
+                displaylogo: false,
+                responsive: true
+            };
+
+            Plotly.newPlot('price-chart', [trace], layout, config);
+
+            // Hide loading overlay after chart renders
+            if (loadingOverlay) loadingOverlay.classList.add('hidden');
+        } catch (chartError) {
+            console.error('Candlestick error, falling back to line chart:', chartError);
+
+            // Fallback to line chart
+            const lineTrace = {
+                x: dates,
+                y: closes,
+                type: 'scatter',
+                mode: 'lines',
+                line: { color: '#3b82f6', width: 2 },
+                fill: 'tozeroy',
+                fillcolor: 'rgba(59, 130, 246, 0.1)'
+            };
+
+            const layout = {
+                paper_bgcolor: 'transparent',
+                plot_bgcolor: 'transparent',
+                font: { color: '#94a3b8' },
+                xaxis: { gridcolor: '#1e3a5f', type: 'category' },
+                yaxis: { gridcolor: '#1e3a5f', side: 'right' },
+                margin: { l: 10, r: 60, t: 10, b: 50 }
+            };
+
+            Plotly.newPlot('price-chart', [lineTrace], layout, { displayModeBar: false, responsive: true });
+            if (loadingOverlay) loadingOverlay.classList.add('hidden');
+        }
+    }
+
+    // Chart Period Change Function
+    let currentPeriod = '1mo';
+
+    async function changeChartPeriod(period) {
+        // Update button states
+        document.querySelectorAll('.period-btn').forEach(btn => {
+            btn.classList.remove('active');
+            if (btn.dataset.period === period) {
+                btn.classList.add('active');
+            }
+        });
+
+        currentPeriod = period;
+
+        // Show loading
+        const chartDiv = document.getElementById('price-chart');
+        chartDiv.innerHTML = `
+            <div id="chart-loading" class="chart-loading-overlay">
+                <div class="spinner"></div>
+                <span>Memuat data ${period}...</span>
+            </div>
+        `;
+
+        try {
+            // Fetch new data with different period
+            const response = await fetch(`/api/stocks/${symbol}?period=${period}`);
+            const data = await response.json();
+
+            if (data && data.historical) {
+                renderChart(data.historical);
+            } else {
+                chartDiv.innerHTML = '<p class="text-muted" style="text-align: center; padding: 2rem;">Data tidak tersedia untuk periode ini</p>';
+            }
+        } catch (error) {
+            console.error('Error fetching period data:', error);
+            chartDiv.innerHTML = '<p class="text-muted" style="text-align: center; padding: 2rem;">Gagal memuat data</p>';
+        }
+    }
+
+    function renderIndicators(signals) {
+        if (!signals) return;
+
+        const grid = document.getElementById('indicators-grid');
+
+        const indicators = [
+            {
+                name: 'RSI (14)',
+                value: signals.momentum?.rsi?.toFixed(1) || '-',
+                status: signals.momentum?.rsi_oversold ? 'Oversold' :
+                    signals.momentum?.rsi_overbought ? 'Overbought' : 'Normal',
+                color: signals.momentum?.rsi_oversold ? 'var(--success)' :
+                    signals.momentum?.rsi_overbought ? 'var(--danger)' : 'var(--text-primary)'
+            },
+            {
+                name: 'MACD',
+                value: signals.macd?.histogram?.toFixed(2) || '-',
+                status: signals.macd?.bullish_cross ? 'Bullish Cross' :
+                    signals.macd?.bearish_cross ? 'Bearish Cross' :
+                        (signals.macd?.histogram > 0 ? 'Bullish' : 'Bearish'),
+                color: signals.macd?.histogram > 0 ? 'var(--success)' : 'var(--danger)'
+            },
+            {
+                name: 'Stochastic %K',
+                value: signals.momentum?.stoch_k?.toFixed(1) || '-',
+                status: signals.momentum?.stoch_k < 20 ? 'Oversold' :
+                    signals.momentum?.stoch_k > 80 ? 'Overbought' : 'Normal',
+                color: signals.momentum?.stoch_k < 20 ? 'var(--success)' :
+                    signals.momentum?.stoch_k > 80 ? 'var(--danger)' : 'var(--text-primary)'
+            },
+            {
+                name: 'SMA 20',
+                value: signals.trend?.sma_20?.toFixed(0) || '-',
+                status: signals.trend?.above_sma_20 ? 'Above (Bullish)' : 'Below (Bearish)',
+                color: signals.trend?.above_sma_20 ? 'var(--success)' : 'var(--danger)'
+            },
+            {
+                name: 'Trend',
+                value: signals.trend?.golden_cross ? 'Golden Cross' : 'Death Cross',
+                status: signals.trend?.golden_cross ? 'Bullish' : 'Bearish',
+                color: signals.trend?.golden_cross ? 'var(--success)' : 'var(--danger)'
+            },
+            {
+                name: 'Volume',
+                value: signals.volume?.volume_ratio?.toFixed(1) + 'x' || '-',
+                status: signals.volume?.high_volume ? 'High' : 'Normal',
+                color: signals.volume?.high_volume ? 'var(--accent-gold)' : 'var(--text-primary)'
+            }
+        ];
+
+        grid.innerHTML = indicators.map(ind => `
+            <div style="padding: 1rem; background: var(--bg-input); border-radius: var(--radius-md);">
+                <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem;">${ind.name}</div>
+                <div style="font-size: 1.25rem; font-weight: 600; color: ${ind.color};">${ind.value}</div>
+                <div style="font-size: 0.75rem; color: ${ind.color};">${ind.status}</div>
+            </div>
+        `).join('');
+    }
+
+    function renderEntryExit(data) {
+        if (!data) return;
+
+        document.getElementById('entry-exit-points').innerHTML = `
+            <div class="recommendation-prices" style="margin: 0;">
+                <div class="price-item">
+                    <div class="price-label">Entry</div>
+                    <div class="price-value entry font-mono">Rp ${data.entry_price?.toLocaleString() || '-'}</div>
+                </div>
+                <div class="price-item">
+                    <div class="price-label">Take Profit</div>
+                    <div class="price-value tp font-mono">Rp ${data.take_profit?.toLocaleString() || '-'}</div>
+                    <div style="font-size: 0.75rem; color: var(--success);">+${data.tp_pct || '-'}%</div>
+                </div>
+                <div class="price-item">
+                    <div class="price-label">Stop Loss</div>
+                    <div class="price-value sl font-mono">Rp ${data.stop_loss?.toLocaleString() || '-'}</div>
+                    <div style="font-size: 0.75rem; color: var(--danger);">-${data.sl_pct || '-'}%</div>
+                </div>
+            </div>
+            
+            <div class="mt-3" style="padding: 1rem; background: var(--bg-input); border-radius: var(--radius-md);">
+                <div class="flex flex-between items-center">
+                    <span>Risk/Reward Ratio</span>
+                    <span class="font-bold" style="color: var(--accent-blue);">1 : ${data.risk_reward_ratio || '-'}</span>
+                </div>
+            </div>
+            
+            <!-- VWAP Indicator -->
+            ${data.vwap ? `
+            <div class="mt-3" style="padding: 0.75rem; background: ${data.vwap.price_vs_vwap === 'above' ? 'rgba(34, 197, 94, 0.1)' : 'rgba(239, 68, 68, 0.1)'}; border: 1px solid ${data.vwap.price_vs_vwap === 'above' ? 'rgba(34, 197, 94, 0.3)' : 'rgba(239, 68, 68, 0.3)'}; border-radius: var(--radius-md);">
+                <div class="flex flex-between items-center">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-chart-area" style="color: ${data.vwap.price_vs_vwap === 'above' ? '#22c55e' : '#ef4444'};"></i>
+                        <span style="font-weight: 600;">VWAP</span>
+                    </div>
+                    <div style="text-align: right;">
+                        <div class="font-mono font-bold" style="color: ${data.vwap.price_vs_vwap === 'above' ? 'var(--success)' : 'var(--danger)'};">
+                            ${data.vwap.price_vs_vwap === 'above' ? '↑ Above' : '↓ Below'} VWAP
+                        </div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">
+                            Rp ${data.vwap.vwap?.toLocaleString() || '-'} (${data.vwap.vwap_deviation?.toFixed(1) || 0}%)
+                        </div>
+                    </div>
+                </div>
+            </div>
+            ` : ''}
+            
+            <!-- Trailing Stop -->
+            ${data.trailing_stop_enabled ? `
+            <div class="mt-3" style="padding: 0.75rem; background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.3); border-radius: var(--radius-md);">
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                    <i class="fas fa-arrow-trend-up" style="color: #a78bfa;"></i>
+                    <span style="font-weight: 600; color: #a78bfa;">Trailing Stop</span>
+                </div>
+                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+                    Aktif setelah profit <strong>+${data.trailing_activation_pct}%</strong> (Rp ${data.trailing_activation_price?.toLocaleString() || '-'}), trail ${data.trailing_trail_pct}%
+                </div>
+                ${data.trailing_levels?.length > 0 ? `
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 0.5rem;">
+                    ${data.trailing_levels.slice(0, 3).map(level => `
+                        <div style="text-align: center; padding: 0.5rem; background: var(--bg-card); border-radius: var(--radius-sm);">
+                            <div style="font-size: 0.7rem; color: var(--text-muted);">+${level.profit_pct}%</div>
+                            <div style="font-size: 0.8rem; font-weight: 600; color: var(--success);">SL: Rp ${level.trail_stop?.toLocaleString()}</div>
+                            <div style="font-size: 0.65rem; color: #a78bfa;">Lock +${level.locked_profit_pct}%</div>
+                        </div>
+                    `).join('')}
+                </div>
+                ` : ''}
+            </div>
+            ` : ''}
+        `;
+    }
+
+    function renderSignals(signals) {
+        if (!signals) return;
+
+        const bullish = [];
+        const bearish = [];
+
+        // Analyze signals
+        if (signals.momentum?.rsi_oversold) bullish.push('RSI Oversold');
+        if (signals.momentum?.rsi_overbought) bearish.push('RSI Overbought');
+        if (signals.macd?.bullish_cross) bullish.push('MACD Bullish Cross');
+        if (signals.macd?.bearish_cross) bearish.push('MACD Bearish Cross');
+        if (signals.trend?.above_sma_20) bullish.push('Above SMA 20');
+        if (!signals.trend?.above_sma_20) bearish.push('Below SMA 20');
+        if (signals.trend?.golden_cross) bullish.push('Golden Cross');
+        if (!signals.trend?.golden_cross && signals.trend?.sma_50) bearish.push('Death Cross');
+        if (signals.volatility?.near_lower_band) bullish.push('Near BB Lower');
+        if (signals.volatility?.near_upper_band) bearish.push('Near BB Upper');
+        if (signals.volume?.high_volume && signals.price?.change_pct > 0) bullish.push('High Volume Rally');
+        if (signals.volume?.high_volume && signals.price?.change_pct < 0) bearish.push('High Volume Selloff');
+
+        document.getElementById('signals-container').innerHTML = `
+            <div class="mb-3">
+                <h4 style="color: var(--success); margin-bottom: 0.5rem;">
+                    <i class="fas fa-arrow-up"></i> Bullish Signals (${bullish.length})
+                </h4>
+                ${bullish.length > 0 ? bullish.map(s => `
+                    <span class="indicator-badge bullish" style="margin: 0.25rem;">${s}</span>
+                `).join('') : '<span class="text-muted">Tidak ada sinyal bullish</span>'}
+            </div>
+            
+            <div>
+                <h4 style="color: var(--danger); margin-bottom: 0.5rem;">
+                    <i class="fas fa-arrow-down"></i> Bearish Signals (${bearish.length})
+                </h4>
+                ${bearish.length > 0 ? bearish.map(s => `
+                    <span class="indicator-badge bearish" style="margin: 0.25rem;">${s}</span>
+                `).join('') : '<span class="text-muted">Tidak ada sinyal bearish</span>'}
+            </div>
+            
+            <div class="mt-3" style="padding: 1rem; background: ${bullish.length > bearish.length ? 'rgba(16, 185, 129, 0.1)' : bullish.length < bearish.length ? 'rgba(239, 68, 68, 0.1)' : 'var(--bg-input)'}; border-radius: var(--radius-md);">
+                <div class="flex flex-between items-center">
+                    <span>Overall Bias</span>
+                    <span class="font-bold" style="color: ${bullish.length > bearish.length ? 'var(--success)' : bullish.length < bearish.length ? 'var(--danger)' : 'var(--text-muted)'};">
+                        ${bullish.length > bearish.length ? '🟢 BULLISH' : bullish.length < bearish.length ? '🔴 BEARISH' : '⚪ NEUTRAL'}
+                    </span>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderSupportResistance(data) {
+        const historical = data.historical || [];
+        if (historical.length < 10) {
+            document.getElementById('support-resistance').innerHTML = '<p class="text-muted">Data tidak cukup</p>';
+            return;
+        }
+
+        // Calculate from historical data
+        const highs = historical.map(h => parseFloat(h.high || h.High || 0));
+        const lows = historical.map(h => parseFloat(h.low || h.Low || 0));
+        const closes = historical.map(h => parseFloat(h.close || h.Close || 0));
+
+        const resistance = Math.max(...highs.slice(-20));
+        const support = Math.min(...lows.slice(-20));
+        const currentPrice = closes[closes.length - 1];
+
+        document.getElementById('support-resistance').innerHTML = `
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: rgba(239, 68, 68, 0.1); border-radius: var(--radius-md); border-left: 3px solid var(--danger);">
+                    <span>Resistance (20D High)</span>
+                    <span class="font-mono font-bold" style="color: var(--danger);">Rp ${resistance.toLocaleString()}</span>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: var(--bg-input); border-radius: var(--radius-md);">
+                    <span>Current Price</span>
+                    <span class="font-mono font-bold" style="color: var(--accent-blue);">Rp ${currentPrice.toLocaleString()}</span>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: rgba(16, 185, 129, 0.1); border-radius: var(--radius-md); border-left: 3px solid var(--success);">
+                    <span>Support (20D Low)</span>
+                    <span class="font-mono font-bold" style="color: var(--success);">Rp ${support.toLocaleString()}</span>
+                </div>
+            </div>
+            
+            <div class="mt-3" style="font-size: 0.875rem; color: var(--text-secondary);">
+                <p>📊 Jarak ke Resistance: <strong>${((resistance - currentPrice) / currentPrice * 100).toFixed(1)}%</strong></p>
+                <p>📊 Jarak ke Support: <strong>${((currentPrice - support) / currentPrice * 100).toFixed(1)}%</strong></p>
+            </div>
+        `;
+    }
+
+    // Fundamental Analysis Functions
+    async function showFundamental() {
+        document.getElementById('fundamental-modal').style.display = 'flex';
+
+        if (fundamentalData) {
+            renderFundamental(fundamentalData);
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/fundamentals/${symbol}`);
+            fundamentalData = await response.json();
+            renderFundamental(fundamentalData);
+        } catch (error) {
+            document.getElementById('fundamental-content').innerHTML = `
+                <div class="text-center text-muted">
+                    <i class="fas fa-exclamation-triangle fa-2x mb-3"></i>
+                    <p>Gagal memuat data fundamental</p>
+                    <p style="font-size: 0.875rem;">${error.message}</p>
+                </div>
+            `;
+        }
+    }
+
+    function closeFundamental() {
+        document.getElementById('fundamental-modal').style.display = 'none';
+    }
+
+    function renderFundamental(data) {
+        const company = data.company || {};
+        const valuation = data.valuation || {};
+        const profitability = data.profitability || {};
+        const health = data.financial_health || {};
+        const dividend = data.dividend || {};
+        const growth = data.growth || {};
+        const market = data.market || {};
+        const score = data.score || {};
+
+        const formatNumber = (num) => {
+            if (num === null || num === undefined) return '-';
+            if (typeof num === 'number') {
+                if (num >= 1000000000000) return (num / 1000000000000).toFixed(1) + ' T';
+                if (num >= 1000000000) return (num / 1000000000).toFixed(1) + ' M';
+                if (num >= 1000000) return (num / 1000000).toFixed(1) + ' Jt';
+                return num.toLocaleString();
+            }
+            return num;
+        };
+
+        const formatPercent = (num) => {
+            if (num === null || num === undefined) return '-';
+            return num.toFixed(2) + '%';
+        };
+
+        const scoreColor = {
+            'STRONG BUY': '#10b981',
+            'BUY': '#34d399',
+            'HOLD': '#fbbf24',
+            'SELL': '#f97316',
+            'STRONG SELL': '#ef4444'
+        };
+
+        document.getElementById('fundamental-content').innerHTML = `
+            <!-- Fundamental Score -->
+            <div class="fundamental-section" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1)); border: 1px solid rgba(99, 102, 241, 0.3);">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <div>
+                        <h3 style="margin: 0;"><i class="fas fa-star"></i> Fundamental Score</h3>
+                        <p style="margin: 0.5rem 0 0 0; color: var(--text-muted);">Berdasarkan valuasi, profitabilitas, kesehatan keuangan, dividen & pertumbuhan</p>
+                    </div>
+                    <div style="text-align: center;">
+                        <div class="score-badge" style="background: ${scoreColor[score.rating] || '#6b7280'}; color: white;">
+                            ${score.score || 0}/${score.max_score || 100}
+                        </div>
+                        <div style="margin-top: 0.5rem; font-weight: 600; color: ${scoreColor[score.rating] || '#6b7280'};">
+                            ${score.rating || 'N/A'}
+                        </div>
+                    </div>
+                </div>
+                ${score.details && score.details.length > 0 ? `
+                    <div style="margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                        ${score.details.map(d => `<span style="padding: 0.25rem 0.5rem; background: var(--bg-card); border-radius: var(--radius-sm); font-size: 0.75rem;">${d}</span>`).join('')}
+                    </div>
+                ` : ''}
+            </div>
+
+            <!-- Company Profile -->
+            <div class="fundamental-section">
+                <h3><i class="fas fa-building"></i> Profil Perusahaan</h3>
+                <div style="margin-bottom: 1rem;">
+                    <div style="font-size: 1.1rem; font-weight: 600; color: var(--text-primary);">${company.name || symbol}</div>
+                    <div style="color: var(--text-secondary);">
+                        ${company.sector ? `<span class="indicator-badge" style="margin-right: 0.5rem;">${company.sector}</span>` : ''}
+                        ${company.industry ? `<span style="color: var(--text-muted);">${company.industry}</span>` : ''}
+                    </div>
+                </div>
+                ${company.description ? `
+                    <div class="company-description" style="margin-bottom: 1rem;">
+                        ${company.description.substring(0, 500)}${company.description.length > 500 ? '...' : ''}
+                    </div>
+                ` : ''}
+                <div class="fundamental-grid" style="grid-template-columns: repeat(4, 1fr);">
+                    <div class="fundamental-item">
+                        <div class="label">Market Cap</div>
+                        <div class="value">${formatNumber(market.market_cap)}</div>
+                    </div>
+                    <div class="fundamental-item">
+                        <div class="label">Karyawan</div>
+                        <div class="value">${formatNumber(company.employees)}</div>
+                    </div>
+                    <div class="fundamental-item">
+                        <div class="label">52W High</div>
+                        <div class="value" style="color: var(--success);">Rp ${formatNumber(market['52_week_high'])}</div>
+                    </div>
+                    <div class="fundamental-item">
+                        <div class="label">52W Low</div>
+                        <div class="value" style="color: var(--danger);">Rp ${formatNumber(market['52_week_low'])}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Valuation -->
+            <div class="fundamental-section">
+                <h3><i class="fas fa-balance-scale"></i> Valuasi</h3>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+                    💡 <strong>P/E < 15</strong> dan <strong>P/B < 1</strong> umumnya dianggap undervalued (murah)
+                </p>
+                <div class="fundamental-grid">
+                    <div class="fundamental-item">
+                        <div class="label">P/E Ratio</div>
+                        <div class="value" style="color: ${valuation.pe_ratio < 15 ? 'var(--success)' : valuation.pe_ratio > 25 ? 'var(--danger)' : 'var(--text-primary)'};">
+                            ${valuation.pe_ratio?.toFixed(2) || '-'}
+                        </div>
+                    </div>
+                    <div class="fundamental-item">
+                        <div class="label">Forward P/E</div>
+                        <div class="value">${valuation.forward_pe?.toFixed(2) || '-'}</div>
+                    </div>
+                    <div class="fundamental-item">
+                        <div class="label">P/B Ratio</div>
+                        <div class="value" style="color: ${valuation.pb_ratio < 1 ? 'var(--success)' : valuation.pb_ratio > 3 ? 'var(--danger)' : 'var(--text-primary)'};">
+                            ${valuation.pb_ratio?.toFixed(2) || '-'}
+                        </div>
+                    </div>
+                    <div class="fundamental-item">
+                        <div class="label">P/S Ratio</div>
+                        <div class="value">${valuation.ps_ratio?.toFixed(2) || '-'}</div>
+                    </div>
+                    <div class="fundamental-item">
+                        <div class="label">PEG Ratio</div>
+                        <div class="value">${valuation.peg_ratio?.toFixed(2) || '-'}</div>
+                    </div>
+                    <div class="fundamental-item">
+                        <div class="label">EV/EBITDA</div>
+                        <div class="value">${valuation.ev_to_ebitda?.toFixed(2) || '-'}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profitability -->
+            <div class="fundamental-section">
+                <h3><i class="fas fa-chart-line"></i> Profitabilitas</h3>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+                    💡 <strong>ROE > 15%</strong> dan <strong>Profit Margin > 10%</strong> menunjukkan perusahaan yang menguntungkan
+                </p>
+                <div class="fundamental-grid">
+                    <div class="fundamental-item">
+                        <div class="label">ROE</div>
+                        <div class="value" style="color: ${profitability.roe > 15 ? 'var(--success)' : profitability.roe < 5 ? 'var(--danger)' : 'var(--text-primary)'};">
+                            ${formatPercent(profitability.roe)}
+                        </div>
+                    </div>
+                    <div class="fundamental-item">
+                        <div class="label">ROA</div>
+                        <div class="value">${formatPercent(profitability.roa)}</div>
+                    </div>
+                    <div class="fundamental-item">
+                        <div class="label">Profit Margin</div>
+                        <div class="value" style="color: ${profitability.profit_margin > 10 ? 'var(--success)' : profitability.profit_margin < 0 ? 'var(--danger)' : 'var(--text-primary)'};">
+                            ${formatPercent(profitability.profit_margin)}
+                        </div>
+                    </div>
+                    <div class="fundamental-item">
+                        <div class="label">Operating Margin</div>
+                        <div class="value">${formatPercent(profitability.operating_margin)}</div>
+                    </div>
+                    <div class="fundamental-item">
+                        <div class="label">Gross Margin</div>
+                        <div class="value">${formatPercent(profitability.gross_margin)}</div>
+                    </div>
+                    <div class="fundamental-item">
+                        <div class="label">EBITDA Margin</div>
+                        <div class="value">${formatPercent(profitability.ebitda_margin)}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Financial Health -->
+            <div class="fundamental-section">
+                <h3><i class="fas fa-shield-alt"></i> Kesehatan Keuangan</h3>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+                    💡 <strong>Debt/Equity < 1</strong> (aman), <strong>Current Ratio > 1.5</strong> (likuiditas baik)
+                </p>
+                <div class="fundamental-grid">
+                    <div class="fundamental-item">
+                        <div class="label">Debt/Equity</div>
+                        <div class="value" style="color: ${health.debt_to_equity < 100 ? 'var(--success)' : health.debt_to_equity > 200 ? 'var(--danger)' : 'var(--accent-gold)'};">
+                            ${health.debt_to_equity?.toFixed(0) || '-'}%
+                        </div>
+                    </div>
+                    <div class="fundamental-item">
+                        <div class="label">Current Ratio</div>
+                        <div class="value" style="color: ${health.current_ratio > 1.5 ? 'var(--success)' : health.current_ratio < 1 ? 'var(--danger)' : 'var(--text-primary)'};">
+                            ${health.current_ratio?.toFixed(2) || '-'}
+                        </div>
+                    </div>
+                    <div class="fundamental-item">
+                        <div class="label">Quick Ratio</div>
+                        <div class="value">${health.quick_ratio?.toFixed(2) || '-'}</div>
+                    </div>
+                    <div class="fundamental-item">
+                        <div class="label">Total Debt</div>
+                        <div class="value">${formatNumber(health.total_debt)}</div>
+                    </div>
+                    <div class="fundamental-item">
+                        <div class="label">Total Cash</div>
+                        <div class="value">${formatNumber(health.total_cash)}</div>
+                    </div>
+                    <div class="fundamental-item">
+                        <div class="label">Book Value</div>
+                        <div class="value">Rp ${formatNumber(health.book_value)}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dividend -->
+            <div class="fundamental-section">
+                <h3><i class="fas fa-hand-holding-usd"></i> Dividen</h3>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+                    💡 <strong>Dividend Yield > 3%</strong> termasuk dividen yang menarik untuk investor jangka panjang
+                </p>
+                <div class="fundamental-grid" style="grid-template-columns: repeat(4, 1fr);">
+                    <div class="fundamental-item">
+                        <div class="label">Dividend Yield</div>
+                        <div class="value" style="color: ${dividend.dividend_yield > 3 ? 'var(--success)' : 'var(--text-primary)'};">
+                            ${formatPercent(dividend.dividend_yield)}
+                        </div>
+                    </div>
+                    <div class="fundamental-item">
+                        <div class="label">Dividend Rate</div>
+                        <div class="value">Rp ${formatNumber(dividend.dividend_rate)}</div>
+                    </div>
+                    <div class="fundamental-item">
+                        <div class="label">Payout Ratio</div>
+                        <div class="value">${formatPercent(dividend.payout_ratio)}</div>
+                    </div>
+                    <div class="fundamental-item">
+                        <div class="label">5Y Avg Yield</div>
+                        <div class="value">${dividend.five_year_avg_dividend_yield?.toFixed(2) || '-'}%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Growth -->
+            <div class="fundamental-section">
+                <h3><i class="fas fa-rocket"></i> Pertumbuhan</h3>
+                <div class="fundamental-grid" style="grid-template-columns: repeat(4, 1fr);">
+                    <div class="fundamental-item">
+                        <div class="label">Revenue Growth</div>
+                        <div class="value" style="color: ${growth.revenue_growth > 0 ? 'var(--success)' : 'var(--danger)'};">
+                            ${formatPercent(growth.revenue_growth)}
+                        </div>
+                    </div>
+                    <div class="fundamental-item">
+                        <div class="label">Earnings Growth</div>
+                        <div class="value" style="color: ${growth.earnings_growth > 0 ? 'var(--success)' : 'var(--danger)'};">
+                            ${formatPercent(growth.earnings_growth)}
+                        </div>
+                    </div>
+                    <div class="fundamental-item">
+                        <div class="label">Quarterly Growth</div>
+                        <div class="value" style="color: ${growth.earnings_quarterly_growth > 0 ? 'var(--success)' : 'var(--danger)'};">
+                            ${formatPercent(growth.earnings_quarterly_growth)}
+                        </div>
+                    </div>
+                    <div class="fundamental-item">
+                        <div class="label">Revenue/Share</div>
+                        <div class="value">Rp ${formatNumber(growth.revenue_per_share)}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Legend -->
+            <div style="padding: 1rem; background: var(--bg-input); border-radius: var(--radius-md); font-size: 0.85rem; color: var(--text-muted);">
+                <strong>📖 Panduan untuk Pemula:</strong>
+                <ul style="margin: 0.5rem 0 0 1.5rem; padding: 0;">
+                    <li><strong>P/E Ratio</strong>: Berapa kali laba yang Anda bayar. Semakin rendah semakin murah.</li>
+                    <li><strong>P/B Ratio</strong>: Dibandingkan dengan nilai buku. < 1 berarti harga dibawah nilai aset perusahaan.</li>
+                    <li><strong>ROE</strong>: Seberapa efektif perusahaan menghasilkan profit dari modal pemilik.</li>
+                    <li><strong>Debt/Equity</strong>: Rasio hutang terhadap modal. Semakin rendah semakin aman.</li>
+                    <li><strong>Dividend Yield</strong>: Penghasilan dividen per tahun sebagai persentase harga saham.</li>
+                </ul>
+            </div>
+        `;
+    }
+
+    function refreshData() {
+        showToast('Refreshing data...');
+        fundamentalData = null; // Reset fundamental data on refresh
+        loadStockData();
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        initTradingViewChart();
+        loadStockData();
+    });
+</script>
+{% endblock %}
