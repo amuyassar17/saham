@@ -1,10 +1,12 @@
 # Passenger Configuration for Flask App
 PassengerEnabled On
-PassengerAppRoot /home/username/public_html/saham
+PassengerAppRoot /home/absenkic/public_html/saham
 
 # Python interpreter from virtual environment
-# Update 'username' with your actual cPanel username
-PassengerPython /home/username/virtualenv/saham/3.9/bin/python3
+# VERIFY THIS PATH IN UPCPANEL -> SETUP PYTHON APP
+PassengerPython /home/absenkic/virtualenv/saham/3.9/bin/python3
+# Or generic python3 if specific version path unkown (uncomment if above fails):
+# PassengerPython /usr/bin/python3
 
 # Set startup file
 PassengerStartupFile passenger_wsgi.py
